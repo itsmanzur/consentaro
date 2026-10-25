@@ -81,6 +81,18 @@ Consentaro is built to stay light. Front-end assets are small and load only when
 
 Yes. Shop events are sent to the data layer only when the visitor’s consent allows them.
 
+= What is Google Consent Mode v2, and does Consentaro support it? =
+
+Consent Mode v2 is how Google tags learn whether a visitor agreed to analytics and advertising storage. Consentaro sets the Consent Mode defaults to denied before any Google tag runs, then updates them when the visitor makes a choice. Google Tag Manager is loaded only after a choice.
+
+= Is Consentaro free? =
+
+Yes. The plugin on WordPress.org is free, with no account or subscription needed.
+
+= Can I show the banner only to visitors in the EU? =
+
+Yes, optionally. The geo setting focuses the banner on EU/EEA-style visitors. If a visitor's location cannot be determined, the banner is shown to be safe. Which laws apply to your site depends on your visitors and business, so check with a qualified professional.
+
 = Will script blocking break scripts I actually need? =
 
 It's built to be conservative: only scripts matching a known tracker signature (Google Analytics, Meta Pixel, TikTok Pixel, and similar) are held back, and only until the matching consent category is granted. Anything Consentaro doesn't recognize — including your theme, page builder, and WooCommerce scripts — is always left alone. You can also review every detected script under **Consentaro → Scripts** and set its category by hand.

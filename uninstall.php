@@ -19,6 +19,8 @@ $consentaro_options = array(
 	'consentaro_woo_anon_queue',
 	'consentaro_stats_daily',
 	'consentaro_consent_log_db_version',
+	'consentaro_installed_at',
+	'consentaro_review_notice',
 );
 
 foreach ( $consentaro_options as $consentaro_option ) {

@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Consentaro\Admin\ConsentLog;
 use Consentaro\Admin\Import;
 use Consentaro\Admin\Preview;
+use Consentaro\Admin\ReviewNotice;
 use Consentaro\Admin\Insights;
 use Consentaro\Admin\REST_Controller;
 use Consentaro\Admin\Settings;
@@ -210,6 +211,7 @@ final class Plugin {
 		$this->container->get( 'script_blocker' )->register();
 		$this->container->get( 'consent_log' )->register();
 		$this->container->get( 'preview' )->register();
+		( new ReviewNotice() )->register();
 
 		// WooCommerce may load after us on plugins_loaded.
 		add_action( 'woocommerce_loaded', array( $this, 'bootWooCommerce' ) );
