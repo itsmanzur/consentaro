@@ -1,5 +1,5 @@
 === Consentaro - Cookie Consent & Google Consent Mode for WooCommerce ===
-Contributors: itsmanzur
+Contributors: itsmanzur, readscope
 Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
 Tested up to: 7.1
