@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Consentaro\Admin\Settings;
+use Consentaro\Consent\ConsentManager;
 use Consentaro\Core\ServiceContainer;
 
 /**
@@ -54,6 +55,25 @@ final class ScriptBlocker {
 	private bool $detectedSomethingNew = false;
 
 	/**
+	 * Tracker categories this visitor has already allowed. Empty while the
+	 * visitor has made no choice (everything is held back then); set from the
+	 * saved choice for a returning visitor, so a category they denied stays
+	 * blocked on every page, not just the first one.
+	 *
+	 * @var string[]
+	 */
+	private array $grantedCategories = array();
+
+	/**
+	 * Tracker category => Consent Mode type that unlocks it.
+	 */
+	private const CATEGORY_SIGNAL = array(
+		'analytics'       => 'analytics_storage',
+		'marketing'       => 'ad_storage',
+		'personalization' => 'personalization_storage',
+	);
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ServiceContainer $container Container.
@@ -84,8 +104,22 @@ final class ScriptBlocker {
 		/** @var GeoLocation $geo */
 		$geo = $this->container->get( 'geo_location' );
 		if ( ! $geo->shouldShowBanner() ) {
-			// No pending decision for this visitor — nothing to gate.
-			return;
+			// No pending decision. A visitor who already chose may still have
+			// denied some categories — those must stay blocked on every page.
+			/** @var ConsentManager $manager */
+			$manager = $this->container->get( 'consent_manager' );
+			if ( ! $manager->hasStoredConsent() ) {
+				return; // Nothing to gate (e.g. a region with no banner).
+			}
+
+			foreach ( self::CATEGORY_SIGNAL as $category => $signal ) {
+				if ( $manager->hasConsent( $signal ) ) {
+					$this->grantedCategories[] = $category;
+				}
+			}
+			if ( count( $this->grantedCategories ) === count( self::CATEGORY_SIGNAL ) ) {
+				return; // Everything allowed — nothing to hold back.
+			}
 		}
 
 		/**
@@ -163,7 +197,7 @@ final class ScriptBlocker {
 			return $full_tag;
 		}
 
-		if ( 'necessary' === $category ) {
+		if ( 'necessary' === $category || in_array( $category, $this->grantedCategories, true ) ) {
 			return $full_tag;
 		}
 

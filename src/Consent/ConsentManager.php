@@ -153,6 +153,7 @@ final class ConsentManager {
 			self::COOKIE_NAME,
 			array(
 				'rid'    => $rid,
+				'v'      => self::policyVersion(),
 				'states' => $new,
 			),
 			self::COOKIE_TTL
@@ -188,6 +189,52 @@ final class ConsentManager {
 	}
 
 	/**
+	 * Current consent policy version. Always '1' unless an add-on (such as
+	 * Consentaro Pro's "ask everyone again") filters it. Changing it makes
+	 * every previously stored choice count as not-yet-decided, so the banner
+	 * is shown again.
+	 */
+	public static function policyVersion(): string {
+		/**
+		 * Filters the consent policy version.
+		 *
+		 * @param string $version Version label, default '1'.
+		 */
+		$version = apply_filters( 'consentaro_policy_version', '1' );
+		$version = is_scalar( $version ) ? substr( sanitize_key( (string) $version ), 0, 32 ) : '';
+
+		return '' !== $version ? $version : '1';
+	}
+
+	/**
+	 * Whether a decoded consent cookie was saved under the current policy
+	 * version. Cookies from before versions existed count as version '1'.
+	 *
+	 * @param array<string, mixed> $raw Decoded cookie.
+	 */
+	private static function isCurrentVersion( array $raw ): bool {
+		$stored = isset( $raw['v'] ) && is_scalar( $raw['v'] ) ? (string) $raw['v'] : '1';
+
+		return $stored === self::policyVersion();
+	}
+
+	/**
+	 * Whether the request carries a consent cookie that is still valid under
+	 * the current policy version. Cheap, container-free check for callers that
+	 * only need "has this visitor already decided?".
+	 */
+	public static function hasCurrentDecision(): bool {
+		if ( empty( $_COOKIE[ self::COOKIE_NAME ] ) || ! is_string( $_COOKIE[ self::COOKIE_NAME ] ) ) {
+			return false;
+		}
+
+		// JSON consent blob; only the 'v' key is read, and it is compared as a string.
+		$decoded = json_decode( wp_unslash( $_COOKIE[ self::COOKIE_NAME ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+		return is_array( $decoded ) ? self::isCurrentVersion( $decoded ) : '1' === self::policyVersion();
+	}
+
+	/**
 	 * Raw decoded cookie array, or null if unset/invalid.
 	 *
 	 * @return array<string, mixed>|null
@@ -208,7 +255,7 @@ final class ConsentManager {
 	 */
 	private function getStoredStates(): ?array {
 		$raw = $this->getRawCookie();
-		if ( null === $raw ) {
+		if ( null === $raw || ! self::isCurrentVersion( $raw ) ) {
 			return null;
 		}
 

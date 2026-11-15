@@ -490,7 +490,24 @@ final class REST_Controller {
 		/** @var ConsentLog $consent_log */
 		$consent_log = $this->container->get( 'consent_log' );
 		$log_action  = in_array( $action, array( 'accept-all', 'deny-all' ), true ) ? $action : 'customize';
-		$consent_log->record( (string) $manager->getRid(), $log_action, $states );
+		$log_meta = array();
+		if ( $consent_log->isLoggingEnabled() ) {
+			/** @var Settings $settings_svc */
+			$settings_svc = $this->container->get( 'settings' );
+			$region       = '';
+			// Only look the country up when the site owner has geo detection on:
+			// with it off, no visitor IP may leave the server for this.
+			if ( ! empty( $settings_svc->getSettings()['geo_enabled'] ) ) {
+				/** @var GeoLocation $geo */
+				$geo    = $this->container->get( 'geo_location' );
+				$region = (string) $geo->getCountryCode(); // Country code only, never the IP.
+			}
+			$log_meta = array(
+				'policy_version' => ConsentManager::policyVersion(),
+				'region'         => $region,
+			);
+		}
+		$consent_log->record( (string) $manager->getRid(), $log_action, $states, $log_meta );
 
 		return rest_ensure_response(
 			array(

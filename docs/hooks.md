@@ -235,7 +235,7 @@ Reads rows that were already collected, so it works even after logging has been 
 | `$default` | `null` | Always `null` from the caller; Consentaro replaces it with the result. |
 | `$args` | `array<string, mixed>` | `page` (int, default 1), `per_page` (int, default 20, max 100), `action` (`accept-all`\|`deny-all`\|`customize`), `date_from` / `date_to` (`Y-m-d`, inclusive), `rid_search` (partial match), `orderby` (`created_at`\|`action`\|`rid`), `order` (`ASC`\|`DESC`). |
 
-Returns `array{ items: array<int, array{rid, action, categories, created_at}>, total: int }` — `total` is the match count for the filters, ignoring pagination.
+Returns `array{ items: array<int, array{rid, action, categories, policy_version, region, created_at}>, total: int }` — `total` is the match count for the filters, ignoring pagination.
 
 ```php
 // Latest 10 "deny all" decisions in the last week.
@@ -245,6 +245,55 @@ $result = apply_filters( 'consentaro_consent_log_query', null, array(
 	'per_page'  => 10,
 ) );
 echo $result['total'];
+```
+
+### `consentaro_consent_log_summary`
+
+**File:** `src/Admin/ConsentLog.php` (`provideSummary()` → `summary()`)
+
+A read-only provider of aggregated Consent Log counts for reports — Consentaro Pro's Insights and monthly report use it. Like `consentaro_consent_log_query`, it reads rows that were already collected, so it works after logging has been switched off, and it returns zeros (no error) if the table does not exist.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$default` | `null` | Always `null` from the caller; Consentaro replaces it with the result. |
+| `$args` | `array<string, mixed>` | `date_from` / `date_to` (`Y-m-d`, inclusive). Default: the last 30 days. The window is capped at 366 days. |
+
+Returns `date_from`, `date_to`, `total`, `by_action` (`accept-all` / `deny-all` / `customize` counts), `by_day`, `by_region` and `by_version` (each: key => the same three counts; a blank region or version is `-`), and `granted` (analytics / advertising / personalization choices counted over `granted_of` decisions — read from at most the newest 20,000 rows of the window).
+
+```php
+$s = apply_filters( 'consentaro_consent_log_summary', null, array( 'date_from' => gmdate( 'Y-m-d', strtotime( '-7 days' ) ) ) );
+echo $s['by_action']['accept-all'] . ' of ' . $s['total'] . ' accepted';
+```
+### `consentaro_policy_version`
+
+**File:** `src/Consent/ConsentManager.php` (`policyVersion()`)
+
+The version label stored in every visitor's consent cookie, and written to each Consent Log row. It is always `1` unless you filter it. When the value changes, every choice saved under an older version counts as "not decided yet" and the banner is shown again — this is how an add-on (Consentaro Pro's "ask everyone again") re-collects consent after a policy change. Cookies saved before versions existed count as `1`, so nothing changes for a site that never uses this filter.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$version` | `string` | Version label, default `'1'`. Sanitised with `sanitize_key()` and capped at 32 characters; an empty result falls back to `1`. |
+
+```php
+// Ask every visitor again after updating the privacy policy.
+add_filter( 'consentaro_policy_version', fn() => '2025-03' );
+```
+
+Page caches that serve the banner-less version to returning visitors should be purged after changing it.
+
+### `consentaro_consent_log_retention_months`
+
+**File:** `src/Admin/ConsentLog.php` (`prune()`)
+
+How many months of Consent Log rows the daily prune keeps. Defaults to the "consent expiry" setting (1–24 months). An add-on can raise it — Consentaro Pro does, so proof of consent can outlive the cookie. The result is clamped to 1–120.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$months` | `int` | Retention in months. |
+
+```php
+// Keep consent proof for five years.
+add_filter( 'consentaro_consent_log_retention_months', fn() => 60 );
 ```
 
 ### `consentaro_consent_log_admin_url`

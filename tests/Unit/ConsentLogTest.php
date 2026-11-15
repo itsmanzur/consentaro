@@ -93,10 +93,12 @@ final class ConsentLogTest extends TestCase {
 						return 'rid-123' === $data['rid']
 							&& 'accept-all' === $data['action']
 							&& '{"ad_storage":"granted"}' === $data['categories']
+							&& '' === $data['policy_version']
+							&& '' === $data['region']
 							&& (bool) preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $data['created_at'] );
 					}
 				),
-				array( '%s', '%s', '%s', '%s' )
+				array( '%s', '%s', '%s', '%s', '%s', '%s' )
 			)
 			->andReturn( 1 );
 
@@ -104,6 +106,44 @@ final class ConsentLogTest extends TestCase {
 
 		( new ConsentLog() )->record( 'rid-123', 'accept-all', array( 'ad_storage' => 'granted' ) );
 		$this->addToAssertionCount( 1 ); // Real assertion is the Mockery expectation above.
+	}
+
+	public function test_record_stores_sanitized_policy_version_and_region_meta(): void {
+		Functions\expect( 'get_option' )
+			->once()
+			->with( 'consentaro_settings', array() )
+			->andReturn( array( 'consent_log_enabled' => true ) );
+
+		$wpdb         = Mockery::mock();
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'insert' )
+			->once()
+			->with(
+				'wp_consentaro_consent_log',
+				Mockery::on(
+					static function ( $data ) {
+						return '3' === $data['policy_version'] && 'DESCRIPT' === $data['region'];
+					}
+				),
+				Mockery::type( 'array' )
+			)
+			->andReturn( 1 );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		// Stray characters are stripped and the value capped at 8 chars, never trusted as-is.
+		( new ConsentLog() )->record( 'rid-1', 'deny-all', array(), array( 'policy_version' => '3', 'region' => 'de<script>' ) );
+		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_is_logging_enabled_reflects_the_setting(): void {
+		Functions\expect( 'get_option' )
+			->twice()
+			->with( 'consentaro_settings', array() )
+			->andReturn( array( 'consent_log_enabled' => true ), array() );
+
+		$log = new ConsentLog();
+		$this->assertTrue( $log->isLoggingEnabled() );
+		$this->assertFalse( $log->isLoggingEnabled() );
 	}
 
 	/**
@@ -373,5 +413,59 @@ final class ConsentLogTest extends TestCase {
 			array( 'deny-all', '2026-01-01 00:00:00', '%abc%', 100, 200 ),
 			$rows_call[1]
 		);
+	}
+	public function test_summary_aggregates_by_action_day_region_version_and_granted_categories(): void {
+		if ( ! defined( 'ARRAY_A' ) ) {
+			define( 'ARRAY_A', 'ARRAY_A' );
+		}
+
+		$wpdb         = Mockery::mock();
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'esc_like' )->andReturnArg( 0 );
+		$wpdb->shouldReceive( 'prepare' )->andReturnUsing( static fn( $sql ) => $sql );
+		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
+			static fn( $sql ) => str_starts_with( $sql, 'SHOW TABLES' ) ? 'wp_consentaro_consent_log' : '0'
+		);
+		$wpdb->shouldReceive( 'get_results' )->andReturn(
+			array(
+				array( 'd' => '2026-05-02', 'region' => 'DE', 'v' => '1', 'action' => 'accept-all', 'n' => '3' ),
+				array( 'd' => '2026-05-01', 'region' => 'DE', 'v' => '1', 'action' => 'deny-all', 'n' => '1' ),
+				array( 'd' => '2026-05-01', 'region' => '', 'v' => '', 'action' => 'customize', 'n' => '2' ),
+				array( 'd' => '2026-05-01', 'region' => 'US', 'v' => '2', 'action' => 'bogus-action', 'n' => '99' ),
+			)
+		);
+		$wpdb->shouldReceive( 'get_col' )->andReturn(
+			array(
+				'{"analytics_storage":"granted","ad_storage":"denied","personalization_storage":"denied"}',
+				'{"analytics_storage":"granted","ad_storage":"granted","personalization_storage":"denied"}',
+				'not json',
+			)
+		);
+		$GLOBALS['wpdb'] = $wpdb;
+
+		$out = ( new ConsentLog() )->summary( array( 'date_from' => '2026-05-01', 'date_to' => '2026-05-31' ) );
+
+		$this->assertSame( 6, $out['total'] ); // The unknown action is ignored.
+		$this->assertSame( array( 'accept-all' => 3, 'deny-all' => 1, 'customize' => 2 ), $out['by_action'] );
+		$this->assertSame( array( '2026-05-01', '2026-05-02' ), array_keys( $out['by_day'] ) ); // Sorted.
+		$this->assertSame( 3, $out['by_region']['DE']['accept-all'] );
+		$this->assertSame( 2, $out['by_region']['-']['customize'] ); // Blank region/version are shown as '-'.
+		$this->assertSame( 2, $out['by_version']['-']['customize'] );
+		$this->assertSame( 2, $out['granted_of'] ); // Unparseable row skipped.
+		$this->assertSame( array( 'analytics_storage' => 2, 'ad_storage' => 1, 'personalization_storage' => 0 ), $out['granted'] );
+	}
+
+	public function test_summary_is_empty_without_error_when_the_table_is_missing(): void {
+		$wpdb         = Mockery::mock();
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'esc_like' )->andReturnArg( 0 );
+		$wpdb->shouldReceive( 'prepare' )->andReturnArg( 0 );
+		$wpdb->shouldReceive( 'get_var' )->once()->andReturn( null );
+		$wpdb->shouldNotReceive( 'get_results' );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		$out = ( new ConsentLog() )->summary( array( 'date_from' => '2026-05-01', 'date_to' => '2026-05-31' ) );
+		$this->assertSame( 0, $out['total'] );
+		$this->assertSame( array(), $out['by_day'] );
 	}
 }

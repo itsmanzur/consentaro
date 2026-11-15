@@ -81,7 +81,7 @@ final class Banner {
 		/** @var GeoLocation $geo */
 		$geo = $this->container->get( 'geo_location' );
 		// Show the link when the banner applies to this visitor, or when they have already decided.
-		if ( ! $geo->shouldShowBanner() && empty( $_COOKIE[ ConsentManager::COOKIE_NAME ] ) ) {
+		if ( ! $geo->shouldShowBanner() && ! ConsentManager::hasCurrentDecision() ) {
 			return '';
 		}
 

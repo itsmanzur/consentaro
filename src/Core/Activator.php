@@ -23,7 +23,7 @@ final class Activator {
 	/**
 	 * Bump when the consent_log table schema changes.
 	 */
-	private const CONSENT_LOG_DB_VERSION = '1.0';
+	private const CONSENT_LOG_DB_VERSION = '1.1';
 
 	/**
 	 * Seed default options.
@@ -79,6 +79,17 @@ final class Activator {
 			return;
 		}
 
+		// Two requests can arrive before the first finishes upgrading; without
+		// a lock both run ALTER TABLE and the second logs "Duplicate column".
+		// add_option() is atomic (unique option_name), so only one wins.
+		$lock = 'consentaro_db_upgrade_lock';
+		if ( ! add_option( $lock, time(), '', 'no' ) ) {
+			if ( time() - (int) get_option( $lock, 0 ) < MINUTE_IN_SECONDS ) {
+				return;
+			}
+			update_option( $lock, time(), false ); // Stale lock from a crashed upgrade.
+		}
+
 		global $wpdb;
 		$table_name      = $wpdb->prefix . 'consentaro_consent_log';
 		$charset_collate = $wpdb->get_charset_collate();
@@ -88,6 +99,8 @@ final class Activator {
 			rid varchar(36) NOT NULL,
 			action varchar(20) NOT NULL,
 			categories longtext NOT NULL,
+			policy_version varchar(32) NOT NULL DEFAULT '',
+			region varchar(8) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY rid (rid),
@@ -98,6 +111,7 @@ final class Activator {
 		dbDelta( $sql );
 
 		update_option( 'consentaro_consent_log_db_version', self::CONSENT_LOG_DB_VERSION, false );
+		delete_option( $lock );
 	}
 
 	/**

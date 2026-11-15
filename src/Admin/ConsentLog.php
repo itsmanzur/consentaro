@@ -41,6 +41,7 @@ final class ConsentLog {
 	public function register(): void {
 		add_action( self::CRON_HOOK, array( $this, 'prune' ) );
 		add_filter( 'consentaro_consent_log_query', array( $this, 'provideQuery' ), 10, 2 );
+		add_filter( 'consentaro_consent_log_summary', array( $this, 'provideSummary' ), 10, 2 );
 	}
 
 	/**
@@ -54,6 +55,18 @@ final class ConsentLog {
 	public function provideQuery( $default, array $args = array() ): array {
 		unset( $default );
 		return $this->query( $args );
+	}
+
+	/**
+	 * Thin filter wrapper around summary(). Used by add-ons such as Consentaro Pro.
+	 *
+	 * @param mixed                $default Incoming value (null).
+	 * @param array<string, mixed> $args    Summary args — see summary().
+	 * @return array<string, mixed>
+	 */
+	public function provideSummary( $default, array $args = array() ): array {
+		unset( $default );
+		return $this->summary( $args );
 	}
 
 	/**
@@ -78,25 +91,43 @@ final class ConsentLog {
 	 * @param string               $rid        Non-identifying per-browser token.
 	 * @param string               $action     'accept-all' | 'deny-all' | 'customize'.
 	 * @param array<string, mixed> $categories Granted consent state at this moment.
+	 * @param array<string, mixed> $meta       Optional extras: 'policy_version' (string), 'region' (country code, never an IP).
 	 */
-	public function record( string $rid, string $action, array $categories ): void {
+	public function record( string $rid, string $action, array $categories, array $meta = array() ): void {
 		if ( ! $this->isEnabled() ) {
 			return;
 		}
 
 		global $wpdb;
 
+		$policy_version = isset( $meta['policy_version'] ) && is_scalar( $meta['policy_version'] )
+			? substr( sanitize_key( (string) $meta['policy_version'] ), 0, 32 )
+			: '';
+		$region         = isset( $meta['region'] ) && is_scalar( $meta['region'] )
+			? substr( strtoupper( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $meta['region'] ) ), 0, 8 )
+			: '';
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->insert(
 			$this->tableName(),
 			array(
-				'rid'        => sanitize_text_field( $rid ),
-				'action'     => sanitize_key( $action ),
-				'categories' => (string) wp_json_encode( $categories ),
-				'created_at' => current_time( 'mysql' ),
+				'rid'            => sanitize_text_field( $rid ),
+				'action'         => sanitize_key( $action ),
+				'categories'     => (string) wp_json_encode( $categories ),
+				'policy_version' => $policy_version,
+				'region'         => $region,
+				'created_at'     => current_time( 'mysql' ),
 			),
-			array( '%s', '%s', '%s', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s' )
 		);
+	}
+
+	/**
+	 * Whether logging is on. Lets callers skip building extra row data
+	 * (such as a geo lookup) when record() would discard it anyway.
+	 */
+	public function isLoggingEnabled(): bool {
+		return $this->isEnabled();
 	}
 
 	/**
@@ -109,6 +140,15 @@ final class ConsentLog {
 			? (int) $settings['consent_expiry_months']
 			: 12;
 		$months   = max( 1, min( 24, $months ) );
+
+		/**
+		 * Filters how many months of Consent Log rows are kept before the daily
+		 * prune deletes them. Default: the "consent expiry" setting (1-24).
+		 * Add-ons (Consentaro Pro) may keep proof of consent longer, up to 120.
+		 *
+		 * @param int $months Retention in months.
+		 */
+		$months = max( 1, min( 120, (int) apply_filters( 'consentaro_consent_log_retention_months', $months ) ) );
 
 		global $wpdb;
 		$cutoff = current_datetime()->modify( "-{$months} months" )->format( 'Y-m-d H:i:s' );
@@ -192,7 +232,7 @@ final class ConsentLog {
 		$total     = (int) $wpdb->get_var( empty( $params ) ? $total_sql : $wpdb->prepare( $total_sql, $params ) );
 
 		// $orderby/$order are whitelisted above, so interpolating them is safe.
-		$rows_sql = "SELECT rid, action, categories, created_at FROM {$table} WHERE {$where_sql} ORDER BY {$orderby} {$order}, id {$order} LIMIT %d OFFSET %d";
+		$rows_sql = "SELECT rid, action, categories, policy_version, region, created_at FROM {$table} WHERE {$where_sql} ORDER BY {$orderby} {$order}, id {$order} LIMIT %d OFFSET %d";
 		$rows     = $wpdb->get_results(
 			$wpdb->prepare( $rows_sql, array_merge( $params, array( $per_page, $offset ) ) ),
 			ARRAY_A
@@ -255,6 +295,125 @@ final class ConsentLog {
 		return $out;
 	}
 
+	/**
+	 * Aggregated counts for a date window, for reports. Reads rows that are
+	 * already collected, so it works after logging was switched off.
+	 *
+	 * @param array<string, mixed> $args 'date_from' / 'date_to' ('Y-m-d', inclusive; default: last 30 days, at most 366 days).
+	 * @return array{
+	 *     date_from: string, date_to: string, total: int,
+	 *     by_action: array<string, int>,
+	 *     by_day: array<string, array<string, int>>,
+	 *     by_region: array<string, array<string, int>>,
+	 *     by_version: array<string, array<string, int>>,
+	 *     granted: array<string, int>, granted_of: int
+	 * }
+	 */
+	public function summary( array $args = array() ): array {
+		$to   = $this->validDate( $args['date_to'] ?? null ) ?? gmdate( 'Y-m-d', current_time( 'timestamp' ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
+		$from = $this->validDate( $args['date_from'] ?? null ) ?? gmdate( 'Y-m-d', strtotime( $to . ' -29 days' ) );
+		if ( $from > $to ) {
+			$from = $to;
+		}
+		// Keep the window sane.
+		$earliest = gmdate( 'Y-m-d', strtotime( $to . ' -365 days' ) );
+		if ( $from < $earliest ) {
+			$from = $earliest;
+		}
+
+		$out = array(
+			'date_from'  => $from,
+			'date_to'    => $to,
+			'total'      => 0,
+			'by_action'  => array(
+				'accept-all' => 0,
+				'deny-all'   => 0,
+				'customize'  => 0,
+			),
+			'by_day'     => array(),
+			'by_region'  => array(),
+			'by_version' => array(),
+			'granted'    => array(
+				'analytics_storage'       => 0,
+				'ad_storage'              => 0,
+				'personalization_storage' => 0,
+			),
+			'granted_of' => 0,
+		);
+
+		if ( ! $this->tableExists() ) {
+			return $out;
+		}
+
+		global $wpdb;
+		$table = $this->tableName();
+		$lo    = $from . ' 00:00:00';
+		$hi    = $to . ' 23:59:59';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT DATE(created_at) AS d, region, policy_version AS v, action, COUNT(*) AS n FROM {$table} WHERE created_at >= %s AND created_at <= %s GROUP BY d, region, v, action",
+				$lo,
+				$hi
+			),
+			ARRAY_A
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$action = (string) ( $row['action'] ?? '' );
+			if ( ! isset( $out['by_action'][ $action ] ) ) {
+				continue;
+			}
+			$n      = (int) ( $row['n'] ?? 0 );
+			$day    = (string) ( $row['d'] ?? '' );
+			$region = '' === (string) ( $row['region'] ?? '' ) ? '-' : (string) $row['region'];
+			$ver    = '' === (string) ( $row['v'] ?? '' ) ? '-' : (string) $row['v'];
+
+			$out['total']                 += $n;
+			$out['by_action'][ $action ]   += $n;
+			foreach ( array(
+				'by_day'     => $day,
+				'by_region'  => $region,
+				'by_version' => $ver,
+			) as $bucket => $key ) {
+				if ( ! isset( $out[ $bucket ][ $key ] ) ) {
+					$out[ $bucket ][ $key ] = array(
+						'accept-all' => 0,
+						'deny-all'   => 0,
+						'customize'  => 0,
+					);
+				}
+				$out[ $bucket ][ $key ][ $action ] += $n;
+			}
+		}
+		ksort( $out['by_day'] );
+
+		// Which categories people granted: read at most 20,000 newest rows of the window.
+		$cats = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT categories FROM {$table} WHERE created_at >= %s AND created_at <= %s ORDER BY id DESC LIMIT 20000",
+				$lo,
+				$hi
+			)
+		);
+		// phpcs:enable
+
+		foreach ( (array) $cats as $json ) {
+			$decoded = json_decode( (string) $json, true );
+			if ( ! is_array( $decoded ) ) {
+				continue;
+			}
+			++$out['granted_of'];
+			foreach ( array_keys( $out['granted'] ) as $type ) {
+				if ( isset( $decoded[ $type ] ) && 'granted' === $decoded[ $type ] ) {
+					++$out['granted'][ $type ];
+				}
+			}
+		}
+
+		return $out;
+	}
 	/**
 	 * Date logging was last turned on ('Y-m-d'), or null if unknown.
 	 */

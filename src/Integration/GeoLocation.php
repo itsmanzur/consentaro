@@ -102,7 +102,7 @@ final class GeoLocation {
 			return true;
 		}
 
-		if ( ! empty( $_COOKIE[ ConsentManager::COOKIE_NAME ] ) ) {
+		if ( ConsentManager::hasCurrentDecision() ) {
 			return false;
 		}
 
