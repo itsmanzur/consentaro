@@ -12,6 +12,7 @@ import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import SetupChecklist from './SetupChecklist';
+import ConsentModeCard from './ConsentModeCard';
 
 // Mirrors Settings::GTM_PATTERN on the server.
 const GTM_ID_PATTERN = /^GTM-[A-Z0-9]{4,10}$/;
@@ -276,6 +277,8 @@ const GeneralTab = ( {
 					</VStack>
 				</CardBody>
 			</Card>
+
+			<ConsentModeCard form={ form } onChange={ onChange } />
 		</VStack>
 	);
 };

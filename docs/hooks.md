@@ -50,16 +50,36 @@ add_filter( 'consentaro_default_consent_states', function ( array $states ): arr
 
 **File:** `src/Consent/ConsentMode.php`
 
-Milliseconds `gtag('consent', 'default', ...)` waits for a matching `update` call (i.e. a banner interaction) before Google Tag's own measurement falls back to the default (denied) state. Consentaro defaults to `500`.
+Milliseconds `gtag('consent', 'default', ...)` waits for a matching `update` call (i.e. a banner interaction) before Google Tag's own measurement falls back to the default (denied) state. The incoming value is the **Wait for update (ms)** setting (Consentaro → General → Consent Mode, 0–2000, default `500`); the filter can still override it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `$wait_ms` | `int` | Wait time in milliseconds. Default `500`. |
+| `$wait_ms` | `int` | Wait time in milliseconds. Comes from the setting, default `500`. |
 
 ```php
 // Give slower-rendering pages more time before the default state locks in.
 add_filter( 'consentaro_wait_for_update_ms', function ( int $wait_ms ): int {
 	return 1500;
+} );
+```
+
+### `consentaro_consent_mode_regions`
+
+**File:** `src/Consent/ConsentMode.php`
+
+Region codes that stay **denied by default** when **Default behaviour** is set to "Deny only in EU/EEA/UK/CH, allow elsewhere". They become the `region` field of the second `gtag('consent', 'default', ...)` command. The starting list is `GeoLocation::regions()`, the same list that decides where the banner is shown. Google accepts country codes (`DE`) and ISO 3166-2 subdivisions (`US-CA`).
+
+This filter only changes which regions are denied. It can't switch regional mode on, and it can't relax the safety rule: regional output is used only when geo detection is on and the visitor's country is known and outside both the built-in and the filtered list. Otherwise everything stays denied.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$codes` | `string[]` | Region codes, upper case. |
+
+```php
+// Also deny by default in California.
+add_filter( 'consentaro_consent_mode_regions', function ( array $codes ): array {
+	$codes[] = 'US-CA';
+	return $codes;
 } );
 ```
 

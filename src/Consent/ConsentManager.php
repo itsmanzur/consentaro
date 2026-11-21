@@ -11,6 +11,7 @@ namespace Consentaro\Consent;
 
 use Consentaro\Admin\Settings;
 use Consentaro\Core\ServiceContainer;
+use Consentaro\Integration\GeoLocation;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,12 +80,34 @@ final class ConsentManager {
 			return;
 		}
 
-		$this->mode->renderDefaultScript( $this->mode->getDefaultStates() );
+		$this->mode->renderDefaultScript( $this->mode->getDefaultStates(), $this->modeOptions() );
 
 		$current = $this->getStoredStates();
 		if ( null !== $current ) {
 			$this->mode->renderUpdateScript( $current );
 		}
+	}
+
+	/**
+	 * Consent Mode render options from settings (+ visitor country, looked up
+	 * only when regional mode is on AND geo detection is enabled, so default
+	 * installs never trigger a geo lookup here).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function modeOptions(): array {
+		/** @var Settings $settings_svc */
+		$settings_svc = $this->container->get( 'settings' );
+		$settings     = $settings_svc->getSettings();
+		$country      = null;
+
+		if ( ConsentMode::needsCountry( $settings ) ) {
+			/** @var GeoLocation $geo */
+			$geo     = $this->container->get( 'geo_location' );
+			$country = $geo->getCountryCode();
+		}
+
+		return $this->mode->buildOptions( $settings, $country, GeoLocation::regions() );
 	}
 
 	/**

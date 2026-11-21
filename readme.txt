@@ -4,7 +4,7 @@ Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,18 @@ Yes. Shop events are sent to the data layer only when the visitor’s consent al
 
 Consent Mode v2 is how Google tags learn whether a visitor agreed to analytics and advertising storage. Consentaro sets the Consent Mode defaults to denied before any Google tag runs, then updates them when the visitor makes a choice. Google Tag Manager is loaded only after a choice.
 
+= What do url_passthrough and ads_data_redaction do? =
+
+Both are optional Google Consent Mode settings under Consentaro → General → Consent Mode, and both are off by default. **url_passthrough** lets Google keep ad-click information in page URLs while ad storage is denied, so conversions can still be measured without cookies. **ads_data_redaction** removes ad-click identifiers from requests sent to Google while ad storage is denied. Turning either on changes what is sent to Google, so check it fits your privacy policy.
+
+= Can I allow tracking outside the EU? =
+
+Technically yes, but think carefully first. Under Consent Mode you can choose "Deny only in EU/EEA/UK/CH, allow elsewhere". This is a legal decision: some US states (for example California) and other regions also have consent rules, so ask a qualified professional which laws apply to your visitors. The option works only while the geo-based banner is on. If Consentaro can't tell where a visitor is, it keeps everything denied. Page caching: pages cached for one visitor can be served to others, so a page first requested from outside the EU may be served to an EU visitor, who then gets no banner. Google's region rule still keeps Google tags denied by default, but Consentaro's script blocking also does not apply on such a cached page, so other trackers (for example Meta Pixel) can run. Exclude pages from full-page caching or vary the cache by country (or leave this option off) if you need certainty.
+
+= How do I check Consent Mode is working? =
+
+Go to Consentaro → General → Consent Mode and press "Run check". Consentaro loads your home page from your own server (nothing is sent to a third party) and reports whether its default command is present, comes before any Google tag, is the only one on the page, and includes all four Consent Mode v2 signals. Some hosts block this kind of request; the result then says "unknown", and you can use View Source on your site and search for data-consentaro-consent instead.
+
 = Is Consentaro free? =
 
 Yes. The plugin on WordPress.org is free, with no account or subscription needed.
@@ -107,7 +119,7 @@ No. The Insights tab only stores anonymous daily aggregate counts (how many Acce
 
 = Can Consentaro keep a record of individual consent decisions? =
 
-Yes, optionally — it is off by default. Turn on "Keep a log of consent decisions" under General and Consentaro stores, per decision: a timestamp, which categories were granted/denied, and a random non-identifying token (so you can tell a returning browser changed its choice later, without knowing who they are). It never stores an IP address, user agent, or any other personal identifier. Records are exportable as CSV and are automatically pruned after the retention period you choose (1–24 months, default 12).
+Yes, optionally — it is off by default. Turn on "Keep a log of consent decisions" under General and Consentaro stores, per decision: a timestamp, which categories were granted/denied, a random non-identifying token (so you can tell a returning browser changed its choice later, without knowing who they are), the consent policy version, and — only when geo detection is on — the visitor's country code. It never stores an IP address, user agent, or any other personal identifier. Records are exportable as CSV and are automatically pruned after the retention period you choose (1–24 months, default 12).
 
 = Does Consentaro work with WPML or Polylang? =
 
@@ -158,6 +170,15 @@ If geo-targeting is enabled in the plugin settings and the visitor's country can
 This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/docs/legal), [Privacy Policy](https://ip-api.com/docs/legal).
 
 == Changelog ==
+
+= 1.8.0 =
+* Added: Consent Mode card on the General tab with optional url_passthrough and ads_data_redaction settings and a "Wait for update" setting (0–2000 ms), all matching earlier behaviour while untouched
+* Added: optional regional defaults — deny only in EU/EEA/UK/CH and allow elsewhere. Only active while the geo-based banner is on and the visitor's country is known; otherwise everything stays denied
+* Added: "Run check" Consent Mode Check that inspects your home page for a missing or late default command, duplicate defaults from other scripts and missing v2 signals
+* Fixed: a visitor who denied some categories (e.g. analytics) now keeps those trackers blocked on every following page, not only on the page where they chose
+* Added: Consent Log rows now also record the consent policy version and the visitor's country code (never an IP address); new Consent Log summary data for add-ons
+* Added: a polite, dismissible review request on Consentaro's own admin screens after 14 days
+* Developers: new filters consentaro_consent_mode_regions, consentaro_consent_log_summary, consentaro_policy_version and consentaro_consent_log_retention_months; consentaro_wait_for_update_ms now receives the saved setting as its default
 
 = 1.7.0 =
 * Added: "Cookie settings" link. Use the [consentaro_settings] shortcode (or any element with data-consentaro-action="reopen") in a footer, menu or page. It reopens the preferences dialog with the visitor's saved choice ticked; switching a category off reloads the page so scripts that already ran are not left running
@@ -233,6 +254,9 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 * React admin: Guide, General, and Design tabs
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Adds optional Consent Mode settings (url_passthrough, ads_data_redaction, regional defaults, wait time) and a Consent Mode Check, fixes denied categories being un-blocked after a visitor's first page, and records policy version and country in the optional Consent Log. Consent Mode behaviour stays the same until you turn an option on.
 
 = 1.7.0 =
 Adds a "Cookie settings" link ([consentaro_settings]) so visitors can change their choice, an admin preview as an EU visitor, a setup checklist and editable banner labels. After updating, open Consentaro → Design once to review the banner text and labels.

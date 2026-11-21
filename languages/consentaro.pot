@@ -1,15 +1,15 @@
-# Copyright (C) 2026 itsmanzur
+# Copyright (C) 2026 The Readscope
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Consentaro - Cookie Consent & Google Consent Mode for WooCommerce 1.7.0\n"
+"Project-Id-Version: Consentaro - Cookie Consent & Google Consent Mode for WooCommerce 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/consentaro\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-23T16:32:21+00:00\n"
+"POT-Creation-Date: 2026-11-20T17:26:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: consentaro\n"
@@ -31,52 +31,160 @@ msgstr ""
 
 #. Author of the plugin
 #: consentaro.php
-msgid "itsmanzur"
+msgid "The Readscope"
 msgstr ""
 
 #. Author URI of the plugin
 #: consentaro.php
-msgid "https://profiles.wordpress.org/itsmanzur/"
+msgid "https://thereadscope.com"
 msgstr ""
 
-#: src/Admin/REST_Controller.php:190
+#: src/Admin/REST_Controller.php:201
 msgid "Invalid privacy nonce."
 msgstr ""
 
-#: src/Admin/REST_Controller.php:459
+#: src/Admin/REST_Controller.php:480
 msgid "Provide action or consent map."
 msgstr ""
 
-#: src/Admin/REST_Controller.php:473
+#: src/Admin/REST_Controller.php:494
 msgid "Unknown consent action."
 msgstr ""
 
-#: src/Admin/Settings.php:216
+#: src/Admin/ReviewNotice.php:85
+msgid "Enjoying Consentaro?"
+msgstr ""
+
+#: src/Admin/ReviewNotice.php:86
+msgid "A short review on WordPress.org helps other site owners find it and helps a small independent team keep improving it. It takes about a minute."
+msgstr ""
+
+#: src/Admin/ReviewNotice.php:89
+msgid "Leave a review"
+msgstr ""
+
+#: src/Admin/ReviewNotice.php:90
+msgid "Maybe later"
+msgstr ""
+
+#: src/Admin/ReviewNotice.php:91
+msgid "I already did"
+msgstr ""
+
+#: src/Admin/ReviewNotice.php:102
+msgid "Not allowed."
+msgstr ""
+
+#: src/Admin/Settings.php:217
 msgid "(no title)"
 msgstr ""
 
-#: src/Admin/Settings.php:290
+#: src/Admin/Settings.php:301
 #: src/Core/Activator.php:42
 #: src/Frontend/Banner.php:148
 msgid "We use cookies to improve your experience and measure traffic."
 msgstr ""
 
-#: src/Admin/Settings.php:301
-#: assets/build/admin.js:6
-#: assets/build/admin.js:9
+#: src/Admin/Settings.php:312
+#: assets/src/admin/components/DesignTab.js:296
+#: assets/src/admin/components/GuideTab.js:508
 msgid "Deny All"
 msgstr ""
 
-#: src/Admin/Settings.php:303
-#: assets/build/admin.js:6
-#: assets/build/admin.js:9
+#: src/Admin/Settings.php:314
+#: assets/src/admin/components/DesignTab.js:298
+#: assets/src/admin/components/GuideTab.js:516
 msgid "Customize"
 msgstr ""
 
-#: src/Admin/Settings.php:305
-#: assets/build/admin.js:6
-#: assets/build/admin.js:9
+#: src/Admin/Settings.php:316
+#: assets/src/admin/components/DesignTab.js:295
+#: assets/src/admin/components/GuideTab.js:500
 msgid "Accept All"
+msgstr ""
+
+#: src/Consent/Diagnostics.php:80
+msgid "Consentaro prints the Consent Mode default command."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:81
+msgid "Consentaro's Consent Mode default command was not found in the page. Check that Consentaro is enabled and that a caching or optimisation plugin is not stripping inline scripts."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:87
+msgid "No Google tag appears in the page yet, so nothing can load before the default command."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:89
+msgid "The default command comes before the first Google tag."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:91
+msgid "A Google tag loads before Consentaro's default command. A tag that runs before the default command may not respect it on its first hit — load the tag later, or make sure Consentaro's default command is printed first."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:105
+msgid "No other script prints a Consent Mode default command."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:106
+msgid "Another script on the page also prints a Consent Mode default command. Two defaults can conflict; keep only one source."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:117
+msgid "The default command includes all four Consent Mode v2 signals."
+msgstr ""
+
+#. translators: %s: comma separated signal names
+#: src/Consent/Diagnostics.php:122
+#, php-format
+msgid "The default command is missing Consent Mode v2 signals: %s."
+msgstr ""
+
+#. translators: %s: GTM container id
+#: src/Consent/Diagnostics.php:141
+#, php-format
+msgid "GTM container %s is configured."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:142
+msgid "No GTM container ID is configured in Consentaro."
+msgstr ""
+
+#: src/Consent/Diagnostics.php:147
+msgid "default: denied in EU/EEA/UK/CH only, granted elsewhere"
+msgstr ""
+
+#: src/Consent/Diagnostics.php:148
+msgid "default: denied everywhere"
+msgstr ""
+
+#: src/Consent/Diagnostics.php:150
+msgid "regional mode saved but inactive because geo detection is off"
+msgstr ""
+
+#. translators: %d: milliseconds
+#: src/Consent/Diagnostics.php:159
+#, php-format
+msgid "wait_for_update %d ms"
+msgstr ""
+
+#. translators: %s: comma separated settings summary
+#: src/Consent/Diagnostics.php:162
+#, php-format
+msgid "Current settings — %s."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: src/Consent/Diagnostics.php:191
+#, php-format
+msgid "HTTP status %d"
+msgstr ""
+
+#. translators: %s: error reason
+#: src/Consent/Diagnostics.php:201
+#, php-format
+msgid "Could not load your home page from the server itself (%s). Some hosts and local setups block these loopback requests; this does not mean Consent Mode is broken. Use \"View source\" on your site and search for data-consentaro-consent."
 msgstr ""
 
 #: src/Frontend/Banner.php:69
@@ -84,1074 +192,1186 @@ msgid "Cookie settings"
 msgstr ""
 
 #: src/Frontend/Banner.php:323
-#: assets/build/admin.js:6
+#: assets/src/admin/components/DesignTab.js:366
 msgid "Privacy Policy"
 msgstr ""
 
 #: src/Frontend/Banner.php:357
-#: assets/build/admin.js:4
-#: assets/build/admin.js:5
+#: assets/src/admin/components/DesignTab.js:89
+#: assets/src/admin/components/ScriptsTab.js:19
 msgid "Analytics"
 msgstr ""
 
 #: src/Frontend/Banner.php:358
-#: assets/build/admin.js:5
+#: assets/src/admin/components/DesignTab.js:90
 msgid "Advertising"
 msgstr ""
 
 #: src/Frontend/Banner.php:359
-#: assets/build/admin.js:5
+#: assets/src/admin/components/DesignTab.js:91
 msgid "Ad user data"
 msgstr ""
 
 #: src/Frontend/Banner.php:360
-#: assets/build/admin.js:5
+#: assets/src/admin/components/DesignTab.js:92
 msgid "Ad personalization"
 msgstr ""
 
 #: src/Frontend/Banner.php:361
-#: assets/build/admin.js:4
-#: assets/build/admin.js:5
+#: assets/src/admin/components/DesignTab.js:93
+#: assets/src/admin/components/ScriptsTab.js:21
 msgid "Personalization"
 msgstr ""
 
 #: src/Frontend/Banner.php:385
-#: assets/build/admin.js:6
+#: assets/src/admin/components/DesignTab.js:418
 msgid "Customize cookies"
 msgstr ""
 
 #: src/Frontend/Banner.php:387
-#: assets/build/admin.js:6
-#: assets/build/admin.js:7
+#: assets/src/admin/components/DesignTab.js:429
+#: assets/src/admin/components/GuideTab.js:192
 msgid "Cancel"
 msgstr ""
 
 #: src/Frontend/Banner.php:388
-#: assets/build/admin.js:6
+#: assets/src/admin/components/DesignTab.js:432
 msgid "Save preferences"
 msgstr ""
 
-#: assets/build/admin.js:1
-msgid "Active"
+#: assets/src/admin/App.js:68
+msgid "Failed to load settings."
 msgstr ""
 
-#. translators: 1: completed items, 2: total items
-#: assets/build/admin.js:2
+#: assets/src/admin/App.js:142
+msgid "Settings saved, but this looked invalid and was not changed: "
+msgstr ""
+
+#: assets/src/admin/App.js:150
+msgid "Settings saved."
+msgstr ""
+
+#: assets/src/admin/App.js:156
+msgid "Could not save settings."
+msgstr ""
+
+#: assets/src/admin/App.js:183
+msgid "Could not update setup progress."
+msgstr ""
+
+#: assets/src/admin/App.js:201
+msgid "Loading settings…"
+msgstr ""
+
+#: assets/src/admin/App.js:235
+msgid "Guide"
+msgstr ""
+
+#: assets/src/admin/App.js:236
+msgid "General"
+msgstr ""
+
+#: assets/src/admin/App.js:237
+msgid "Scripts"
+msgstr ""
+
+#: assets/src/admin/App.js:238
+msgid "Design"
+msgstr ""
+
+#: assets/src/admin/App.js:239
+#: assets/src/admin/components/InsightsTab.js:158
+msgid "Insights"
+msgstr ""
+
+#: assets/src/admin/App.js:291
+#: assets/src/admin/App.js:321
+msgid "Save changes"
+msgstr ""
+
+#: assets/src/admin/App.js:295
+msgid "You have unsaved changes"
+msgstr ""
+
+#: assets/src/admin/App.js:296
+msgid "All changes saved"
+msgstr ""
+
+#: assets/src/admin/App.js:306
+msgid "Discard"
+msgstr ""
+
+#: assets/src/admin/App.js:318
+msgid "Saving…"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:16
+msgid "OK"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:17
+msgid "Warning"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:18
+msgid "Error"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:19
+msgid "Info"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:57
+msgid "Running Consent Mode check…"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:59
+msgid "The Consent Mode check could not run."
+msgstr ""
+
+#. translators: 1: errors, 2: warnings
+#: assets/src/admin/components/ConsentModeCard.js:63
 #, js-format
-msgid "Setup incomplete (%1$d/%2$d)"
+msgid "Consent Mode check finished: %1$d errors, %2$d warnings."
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Disabled"
+#: assets/src/admin/components/ConsentModeCard.js:72
+msgid "Consent Mode"
 msgstr ""
 
-#: assets/build/admin.js:2
-#: assets/build/admin.js:5
+#: assets/src/admin/components/ConsentModeCard.js:74
+msgid "Google Consent Mode v2 behaviour"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:81
+msgid "Default behaviour"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:85
+msgid "Deny everywhere (recommended, safest)"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:92
+msgid "Deny only in EU/EEA/UK/CH, allow elsewhere"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:109
+msgid "Unavailable while the geo-based banner is off: without location detection the banner is shown to everyone, so tracking has to stay denied everywhere. Turn on the geo-based banner above to use this option."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:117
+msgid "This is a legal decision. Some US states (for example California) and other regions also have consent rules, so allowing tracking outside the EU may not be lawful for your visitors. Ask a qualified professional about the laws that apply to you. If your location can’t be detected, Consentaro falls back to denied."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:126
+msgid "URL passthrough (url_passthrough)"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:127
+msgid "Keeps ad-click information in page URLs while ad storage is denied, so Google Ads and Analytics can still measure conversions without cookies. Off by default because it adds identifiers to links."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:137
+msgid "Ads data redaction (ads_data_redaction)"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:138
+msgid "While ad storage is denied, removes ad-click identifiers from requests sent to Google. Off by default because it can reduce ad measurement."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:149
+msgid "Advanced"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:153
+msgid "Wait for update (ms)"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:154
+msgid "How long Google tags wait for a consent choice before using the default (0–2000)."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:177
+msgid "Run check"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:181
+msgid "Checks the last saved settings by loading your home page from your own server. Save changes first."
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:191
+msgid "Result: unknown"
+msgstr ""
+
+#: assets/src/admin/components/ConsentModeCard.js:196
+msgid "The check could not run. Please try again."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:30
+#: assets/src/admin/components/Header.js:52
 msgid "Consentaro"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Google Consent Mode v2 — light, fast, WooCommerce-ready."
+#: assets/src/admin/components/DesignTab.js:42
+msgid "Minimal"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Help"
+#: assets/src/admin/components/DesignTab.js:54
+msgid "Dark"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Add a valid GTM container ID"
+#: assets/src/admin/components/DesignTab.js:66
+msgid "Warm"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Google Tag Manager step done"
+#. translators: %s: contrast ratio, e.g. 4.6
+#: assets/src/admin/components/DesignTab.js:167
+#, js-format
+msgid "Contrast ratio %s:1 (WCAG AA needs 4.5:1)"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Review your banner text"
+#: assets/src/admin/components/DesignTab.js:174
+msgid "AA pass"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Banner text reviewed"
+#: assets/src/admin/components/DesignTab.js:175
+msgid "AA fail"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Link your privacy policy"
+#: assets/src/admin/components/DesignTab.js:243
+msgid "✓ Consent saved — Accept All"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Privacy policy linked"
+#: assets/src/admin/components/DesignTab.js:247
+msgid "✓ Consent saved — Deny All"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Test the banner in a private window"
+#: assets/src/admin/components/DesignTab.js:251
+msgid "Customize panel would open here"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Banner tested"
+#: assets/src/admin/components/DesignTab.js:304
+msgid "Live preview"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Add ID"
+#: assets/src/admin/components/DesignTab.js:308
+msgid "Preview device size"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "I don’t use GTM"
+#: assets/src/admin/components/DesignTab.js:315
+msgid "Desktop"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Edit"
+#: assets/src/admin/components/DesignTab.js:322
+msgid "Mobile"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Looks good as is"
+#: assets/src/admin/components/DesignTab.js:330
+msgid "Preview surface"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Choose page"
+#: assets/src/admin/components/DesignTab.js:337
+#: assets/src/admin/components/DesignTab.js:476
+msgid "Banner"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Open site in a new tab"
+#: assets/src/admin/components/DesignTab.js:344
+msgid "Preferences modal"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Mark as tested"
+#: assets/src/admin/components/DesignTab.js:411
+msgid "↺ Reset preview"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Setup checklist"
+#: assets/src/admin/components/DesignTab.js:461
+msgid "— None —"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Setup complete"
+#: assets/src/admin/components/DesignTab.js:478
+msgid "Position, copy, colors, shape & layout"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Finish setting up"
+#: assets/src/admin/components/DesignTab.js:485
+msgid "Theme presets"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid "Setup progress"
+#: assets/src/admin/components/DesignTab.js:486
+msgid "Applies colors only — position, text, and radius stay as they are."
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid " (done)"
+#: assets/src/admin/components/DesignTab.js:497
+msgid "Content"
 msgstr ""
 
-#: assets/build/admin.js:2
-msgid " (to do)"
+#: assets/src/admin/components/DesignTab.js:501
+#: assets/src/admin/components/GuideTab.js:21
+msgid "Position"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:504
+msgid "Bottom bar"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:505
+msgid "Top bar"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:507
+msgid "Bottom-right floating"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:510
+msgid "Center modal"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:519
+#: assets/src/admin/components/GuideTab.js:22
+msgid "Banner text"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:528
+msgid "Accept button"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:537
+msgid "Deny button"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:546
+msgid "Customize button"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:556
+msgid "Leave a button blank to use its default label."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:564
+msgid "Privacy policy page"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:570
+msgid "Adds a “Privacy Policy” link to the banner."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:578
+msgid "Or a custom URL"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:583
+msgid "Used only when no page is chosen."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:598
+msgid "Use my site’s Privacy Policy page"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:607
+msgid "Colors"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:611
+#: assets/src/admin/components/GuideTab.js:23
+msgid "Background"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:616
+msgid "Text"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:622
+msgid "Button background"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:627
+msgid "Button text"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:633
+msgid "Secondary button background"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:638
+msgid "Secondary button text"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:650
+msgid "Some text/background pairs are below WCAG AA (4.5:1) and may be hard to read. This is a warning — you can still save."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:654
+msgid "All text and button colors meet WCAG AA contrast (4.5:1)."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:662
+msgid "Shape & size"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:666
+msgid "Banner corner radius"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:675
+msgid "Button corner radius"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:685
+msgid "Font size"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:695
+msgid "Layout"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:699
+msgid "Button layout"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:707
+msgid "Inline"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:711
+msgid "Stacked"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:716
+msgid "Button alignment"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:724
+msgid "Left"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:728
+msgid "Center"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:732
+msgid "Right"
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:737
+msgid "Alignment is most visible with stacked buttons or the center modal position."
+msgstr ""
+
+#: assets/src/admin/components/DesignTab.js:753
+msgid "Reset to defaults"
+msgstr ""
+
+#: assets/src/admin/components/GeneralTab.js:31
+msgid "Location targeting is off — the banner is shown to every visitor."
+msgstr ""
+
+#: assets/src/admin/components/GeneralTab.js:37
+msgid "Your location: couldn’t detect it (common on a local site) — the banner is shown anyway, to be safe."
 msgstr ""
 
 #. translators: %s: country code, e.g. DE
-#: assets/build/admin.js:3
+#: assets/src/admin/components/GeneralTab.js:45
 #, js-format
 msgid "Your location: %s (EU/EEA) — visitors from here see the banner."
 msgstr ""
 
 #. translators: %s: country code, e.g. US
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:54
 #, js-format
 msgid "Your location: %s (outside the EU/EEA) — the banner is hidden for visitors from here."
 msgstr ""
 
-#: assets/build/admin.js:4
-msgid "Your location: couldn’t detect it (common on a local site) — the banner is shown anyway, to be safe."
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Location targeting is off — the banner is shown to every visitor."
-msgstr ""
-
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:72
 msgid "Preview as EU visitor"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:134
 msgid "Setup"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:136
 msgid "Core options for Consent Mode & GTM"
 msgstr ""
 
-#: assets/build/admin.js:4
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GeneralTab.js:142
+#: assets/src/admin/components/GuideTab.js:430
 msgid "Enable Consentaro"
 msgstr ""
 
-#: assets/build/admin.js:4
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GeneralTab.js:150
+#: assets/src/admin/components/GuideTab.js:438
 msgid "GTM Container ID"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:157
 msgid "That doesn’t look like a GTM ID. Use the form GTM-XXXXXXX (letters and numbers, 4–10 after “GTM-”). It won’t be saved until fixed."
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:165
 msgid "Looks valid"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:168
 msgid "Example: GTM-XXXXXXX"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:186
 msgid "Geo-based banner (EU/EEA)"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:187
 msgid "Show banner only for EU visitors when enabled."
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:200
 msgid "This site is behind Cloudflare"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:204
 msgid "Only enable this if your site actually proxies traffic through Cloudflare (orange-cloud DNS). Cloudflare-supplied headers are used for faster, more accurate country detection — but if your site is not really behind Cloudflare, these headers can be faked by anyone, letting them force the wrong country and skip the consent banner. Leave off if unsure."
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:221
 msgid "Keep a log of consent decisions"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:225
 msgid "Off by default. When on, each Accept/Deny/Customize decision is stored with a timestamp, the categories chosen, and a random non-identifying token — never an IP address, user agent, or other personal identifier. Useful as GDPR “proof of consent.”"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:239
 msgid "Keep records for (months)"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:260
 msgid "Open Consent Log (export CSV there) →"
 msgstr ""
 
-#: assets/build/admin.js:4
+#: assets/src/admin/components/GeneralTab.js:271
 msgid "Export CSV"
 msgstr ""
 
-#: assets/build/admin.js:4
-msgid "Necessary"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Marketing"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Auto (detected)"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Just now"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Inline script"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "No scripts detected yet"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Script Blocking"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Automatically hold known trackers back until a visitor consents"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Block third-party scripts until consent"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "When on, scripts recognized as analytics, marketing, or personalization trackers are held inert until the visitor accepts that category. Unrecognized scripts are always left alone."
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Detected scripts"
-msgstr ""
-
-#: assets/build/admin.js:4
-msgid "Refreshing…"
-msgstr ""
-
-#. translators: %s: time of day
-#: assets/build/admin.js:5
-#, js-format
-msgid "Last updated %s"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Refresh"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "This list fills in as real visitors browse the site — it is not a one-time scan. Give it some traffic after activating, then check back."
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Could not load detected scripts."
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "No third-party scripts detected yet"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Scripts appear here as real visitors browse your site. Visit a few pages in a private window, then press Refresh."
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Script"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Category"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Last seen"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "manual"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "auto"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Minimal"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Dark"
-msgstr ""
-
-#: assets/build/admin.js:5
-msgid "Warm"
-msgstr ""
-
-#. translators: %s: contrast ratio, e.g. 4.6
-#: assets/build/admin.js:6
-#, js-format
-msgid "Contrast ratio %s:1 (WCAG AA needs 4.5:1)"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "AA pass"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "AA fail"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "✓ Consent saved — Accept All"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "✓ Consent saved — Deny All"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Customize panel would open here"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Live preview"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Preview device size"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Desktop"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Mobile"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Preview surface"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Banner"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Preferences modal"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "↺ Reset preview"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "— None —"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Position, copy, colors, shape & layout"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Theme presets"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Applies colors only — position, text, and radius stay as they are."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Content"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Position"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Bottom bar"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Top bar"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Bottom-right floating"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Center modal"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Banner text"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Accept button"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Deny button"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Customize button"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Leave a button blank to use its default label."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Privacy policy page"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Adds a “Privacy Policy” link to the banner."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Or a custom URL"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Used only when no page is chosen."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Use my site’s Privacy Policy page"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Colors"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Background"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Text"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Button background"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Button text"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Secondary button background"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Secondary button text"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Some text/background pairs are below WCAG AA (4.5:1) and may be hard to read. This is a warning — you can still save."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "All text and button colors meet WCAG AA contrast (4.5:1)."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Shape & size"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Banner corner radius"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Button corner radius"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Font size"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Layout"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Button layout"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Inline"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Stacked"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Button alignment"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Left"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Center"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Right"
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Alignment is most visible with stacked buttons or the center modal position."
-msgstr ""
-
-#: assets/build/admin.js:6
-msgid "Reset to defaults"
-msgstr ""
-
-#: assets/build/admin.js:6
+#: assets/src/admin/components/GuideTab.js:24
 msgid "Text color"
 msgstr ""
 
-#: assets/build/admin.js:6
+#: assets/src/admin/components/GuideTab.js:25
 msgid "Primary button"
 msgstr ""
 
-#: assets/build/admin.js:6
+#: assets/src/admin/components/GuideTab.js:26
 msgid "Secondary button"
 msgstr ""
 
-#: assets/build/admin.js:6
+#: assets/src/admin/components/GuideTab.js:72
 msgid "Could not read settings from this plugin."
 msgstr ""
 
-#: assets/build/admin.js:6
+#: assets/src/admin/components/GuideTab.js:87
+#: assets/src/admin/components/GuideTab.js:96
 msgid "Import could not be applied."
 msgstr ""
 
+#. translators: %s: plugin name, e.g. "CookieYes"
+#: assets/src/admin/components/GuideTab.js:106
+#, js-format
+msgid "%s detected — automatic import isn’t available for this plugin yet. You’ll need to configure your banner manually in Consentaro."
+msgstr ""
+
 #. translators: %s: plugin name, e.g. "Complianz"
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:124
 #, js-format
 msgid "We found %s active on this site. Import its banner text, position, and colors into Consentaro?"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:132
 msgid "Reading settings…"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:132
 msgid "Preview"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:148
 msgid "Setting"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:149
 msgid "Current (Consentaro)"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:150
 #, js-format
 msgid "From %s"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:176
 msgid "Apply"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:183
 msgid "This will overwrite your current banner text, position, and colors in Consentaro. This cannot be undone automatically."
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:189
 msgid "Applying…"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:189
 msgid "Yes, overwrite and apply"
 msgstr ""
 
-#: assets/build/admin.js:7
+#: assets/src/admin/components/GuideTab.js:202
 #, js-format
 msgid "Imported from %s. Review the Design tab to confirm it looks right."
 msgstr ""
 
 #. translators: %s: plugin name
-#: assets/build/admin.js:8
+#: assets/src/admin/components/GuideTab.js:211
 #, js-format
 msgid "This imports banner text, position, and colors only — other settings need manual configuration. Remember to deactivate %s once you’ve confirmed Consentaro is set up correctly, so both plugins don’t show a banner at the same time."
 msgstr ""
 
-#. translators: %s: plugin name, e.g. "CookieYes"
-#: assets/build/admin.js:9
-#, js-format
-msgid "%s detected — automatic import isn’t available for this plugin yet. You’ll need to configure your banner manually in Consentaro."
-msgstr ""
-
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:247
 msgid "Switching from another cookie plugin?"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:308
 msgid "Guide sections"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:309
 msgid "On this page"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:328
 msgid "Start here"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:329
 msgid "What is Consentaro?"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:331
 msgid "Consentaro is a simple helper for your WordPress website. It shows a clear cookie message, remembers each visitor’s choice, and tells Google (and your ads/analytics tools) what is allowed — so you can measure traffic and run ads without guessing."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:339
 msgid "In everyday words"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:341
 msgid "A visitor opens your site."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:343
 msgid "If needed, they see a short cookie banner."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:349
 msgid "They tap Accept, Deny, or Customize."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:355
 msgid "Consentaro saves that choice and only then loads Google Tag Manager (if you use it)."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:361
 msgid "Store tracking (like “add to cart”) only runs when the visitor allowed it."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:368
 msgid "You do not need to be a developer. Fill in a few settings, save, and test once in a private browser window."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:379
 msgid "Quick start checklist"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:381
 msgid "This checklist is based on your saved settings, so it always matches what is actually set up."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:402
 msgid "Open General settings"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:409
 msgid "Open Design"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:415
 msgid "Module guides"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:417
 msgid "Tap a module to expand the how-to. Everything is written for non-technical users."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:425
 msgid "General settings"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:432
 msgid "The main power switch. Turn this off only if you need to pause the plugin temporarily."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:440
 msgid "If you use Google Tag Manager, paste an ID that looks like GTM-XXXXXXX. Leave blank if you are not ready yet — the banner still works."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:446
 msgid "Geo-based banner"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:448
 msgid "When ON, the banner focuses on visitors who need a consent choice (such as the EU). When OFF, more visitors may see the banner. The “Detected” badge shows what the plugin thinks about your current location while you are logged into admin."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:455
 msgid "Edit General →"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:460
 msgid "Banner design"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:463
 msgid "Pick where the message appears: bottom bar, top bar, corner, or center."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:469
 msgid "Write a short, friendly sentence visitors will understand."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:475
 msgid "Choose colors that match your brand. Watch the live preview update as you change them."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:481
 msgid "Click Save changes when you are happy with the look."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:488
 msgid "Edit Design →"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:496
 msgid "How the banner works"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:502
 msgid "Visitor allows analytics and ads-related storage."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:510
 msgid "Visitor refuses optional tracking. Essential site functions still work."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:518
 msgid "Visitor picks categories one by one, then saves."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:524
 msgid "After a choice, the banner hides and the decision is remembered (so they are not asked again every visit)."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:536
 msgid "Google Tag Manager (GTM)"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:540
 msgid "GTM is a toolbox that loads your analytics and ad tags."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:546
 msgid "Consentaro waits for a visitor choice before loading GTM when a banner is shown. That way tags do not fire before permission."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:552
 msgid "If someone already chose earlier, GTM can load right away on the next visit."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:558
 msgid "Tip: after saving your GTM ID, open your site → Accept → check the browser Network tab for gtm.js."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:570
 msgid "Location / EU banner"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:574
 msgid "The plugin tries to learn the visitor’s country in a light way (for example via your CDN or server, and a small backup lookup if needed)."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:580
 msgid "This helps show the banner where privacy rules usually expect a clear choice."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:586
 msgid "On a local test site, country may show as unknown — the banner can still appear so you can test easily."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:598
 msgid "WooCommerce shop events"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:602
 msgid "If you sell with WooCommerce, Consentaro can send helpful shop events (view product, add to cart, purchase) into the data layer — only when the visitor allowed it."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:608
 msgid "Add to cart / view product need analytics permission."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:614
 msgid "Purchase needs both analytics and ads-related permission."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:620
 msgid "No extra setup is required beyond enabling Consentaro and connecting GTM if you use it."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:631
 msgid "Common questions"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:634
 msgid "I do not see the banner on my site"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:637
 msgid "Try a private/incognito window (old choices may be saved). Confirm Consentaro is enabled. If Geo is on and you are outside the EU, the banner may stay hidden on purpose — turn Geo off temporarily to test."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:645
 msgid "Will this slow my website down?"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:648
 msgid "Consentaro is built to stay light. The visitor-facing script is very small, and scripts only load when they are needed."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:656
 msgid "Do I need a lawyer or a huge cookie plugin?"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:662
 msgid "Consentaro helps with Google Consent Mode and a clear visitor choice. Privacy rules differ by country and business — this guide is not legal advice. If you are unsure, ask a professional for your region."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:672
 msgid "You are ready when the checklist feels complete."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:678
 msgid "Save your settings, test once as a visitor, and you are good to go."
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/GuideTab.js:689
 msgid "Back to checklist"
 msgstr ""
 
-#: assets/build/admin.js:9
+#: assets/src/admin/components/Header.js:7
+msgid "Active"
+msgstr ""
+
+#: assets/src/admin/components/Header.js:10
+msgid "Disabled"
+msgstr ""
+
+#. translators: 1: completed items, 2: total items
+#: assets/src/admin/components/Header.js:15
+#, js-format
+msgid "Setup incomplete (%1$d/%2$d)"
+msgstr ""
+
+#: assets/src/admin/components/Header.js:54
+msgid "Google Consent Mode v2 — light, fast, WooCommerce-ready."
+msgstr ""
+
+#: assets/src/admin/components/Header.js:67
+msgid "Help"
+msgstr ""
+
+#: assets/src/admin/components/InsightsChart.js:43
 msgid "Daily consent decisions"
 msgstr ""
 
 #. translators: 1: date 2: accepted 3: denied 4: customized
-#: assets/build/admin.js:10
+#: assets/src/admin/components/InsightsChart.js:59
 #, js-format
 msgid "%1$s: accepted %2$d, denied %3$d, customized %4$d"
 msgstr ""
 
-#: assets/build/admin.js:10
+#: assets/src/admin/components/InsightsChart.js:82
 msgid "decisions"
 msgstr ""
 
 #. translators: 1: accepted count 2: denied count 3: customized count
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsChart.js:154
 #, js-format
 msgid "Accepted %1$d · Denied %2$d · Customized %3$d"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsChart.js:171
+#: assets/src/admin/components/InsightsTab.js:63
 msgid "Accepted"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsChart.js:178
+#: assets/src/admin/components/InsightsTab.js:64
 msgid "Denied"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsChart.js:185
+#: assets/src/admin/components/InsightsTab.js:65
 msgid "Customized"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:51
 msgid "No data yet"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:151
 msgid "View Consent Log →"
 msgstr ""
 
-#: assets/build/admin.js:11
-#: assets/build/admin.js:15
-msgid "Insights"
-msgstr ""
-
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:160
 msgid "Anonymous daily consent-decision counts"
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:167
 msgid "Daily counts shown here. Individual decisions are stored in the Consent Log (anonymous token, no IP/user agent)."
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:171
 msgid "Only anonymous daily counts are stored — no visitor data, IP addresses, or individual records."
 msgstr ""
 
-#: assets/build/admin.js:11
+#: assets/src/admin/components/InsightsTab.js:181
 msgid "Range"
 msgstr ""
 
-#. translators: %d: number of days
-#: assets/build/admin.js:12
-msgid "days"
-msgstr ""
-
-#: assets/build/admin.js:12
+#: assets/src/admin/components/InsightsTab.js:200
 msgid "Loading…"
 msgstr ""
 
-#: assets/build/admin.js:12
+#: assets/src/admin/components/InsightsTab.js:206
 msgid "Could not load insights."
 msgstr ""
 
-#: assets/build/admin.js:12
+#: assets/src/admin/components/InsightsTab.js:214
 msgid "Today"
 msgstr ""
 
 #. translators: %d: number of days
-#: assets/build/admin.js:13
+#: assets/src/admin/components/InsightsTab.js:221
 #, js-format
 msgid "Accept rate (%d days)"
 msgstr ""
 
-#: assets/build/admin.js:13
+#: assets/src/admin/components/InsightsTab.js:228
 msgid "Total (selected range)"
 msgstr ""
 
-#: assets/build/admin.js:13
+#: assets/src/admin/components/InsightsTab.js:236
 msgid "No decisions recorded in this range yet — numbers will appear here once visitors start responding to the banner."
 msgstr ""
 
 #. translators: %d: number of decisions in the Consent Log
-#: assets/build/admin.js:14
+#: assets/src/admin/components/InsightsTab.js:255
 #, js-format
 msgid "Consent Log, same range: %d decisions."
 msgstr ""
 
 #. translators: %s: date, e.g. 2026-08-23
-#: assets/build/admin.js:15
+#: assets/src/admin/components/InsightsTab.js:267
 #, js-format
 msgid "The log was switched on on %s, so it covers only part of this range."
 msgstr ""
 
-#: assets/build/admin.js:15
+#: assets/src/admin/components/InsightsTab.js:273
 msgid "Totals can differ if older log records were already pruned by your retention setting."
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Failed to load settings."
+#. translators: %d: number of days
+#: assets/src/admin/components/InsightsTab.js:290
+msgid "days"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Settings saved, but this looked invalid and was not changed: "
+#: assets/src/admin/components/ScriptsTab.js:18
+msgid "Necessary"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Settings saved."
+#: assets/src/admin/components/ScriptsTab.js:20
+msgid "Marketing"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Could not save settings."
+#: assets/src/admin/components/ScriptsTab.js:25
+msgid "Auto (detected)"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Could not update setup progress."
+#: assets/src/admin/components/ScriptsTab.js:43
+msgid "Just now"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Loading settings…"
+#: assets/src/admin/components/ScriptsTab.js:58
+msgid "Inline script"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Guide"
+#: assets/src/admin/components/ScriptsTab.js:73
+msgid "No scripts detected yet"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "General"
+#: assets/src/admin/components/ScriptsTab.js:135
+msgid "Script Blocking"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Scripts"
+#: assets/src/admin/components/ScriptsTab.js:137
+msgid "Automatically hold known trackers back until a visitor consents"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Design"
+#: assets/src/admin/components/ScriptsTab.js:146
+msgid "Block third-party scripts until consent"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Save changes"
+#: assets/src/admin/components/ScriptsTab.js:147
+msgid "When on, scripts recognized as analytics, marketing, or personalization trackers are held inert until the visitor accepts that category. Unrecognized scripts are always left alone."
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "You have unsaved changes"
+#: assets/src/admin/components/ScriptsTab.js:158
+msgid "Detected scripts"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "All changes saved"
+#: assets/src/admin/components/ScriptsTab.js:162
+msgid "Refreshing…"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Discard"
+#. translators: %s: time of day
+#: assets/src/admin/components/ScriptsTab.js:166
+#, js-format
+msgid "Last updated %s"
 msgstr ""
 
-#: assets/build/admin.js:15
-msgid "Saving…"
+#: assets/src/admin/components/ScriptsTab.js:177
+msgid "Refresh"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:182
+msgid "This list fills in as real visitors browse the site — it is not a one-time scan. Give it some traffic after activating, then check back."
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:190
+msgid "Could not load detected scripts."
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:198
+msgid "No third-party scripts detected yet"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:201
+msgid "Scripts appear here as real visitors browse your site. Visit a few pages in a private window, then press Refresh."
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:213
+msgid "Script"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:214
+#: assets/src/admin/components/ScriptsTab.js:231
+msgid "Category"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:215
+msgid "Last seen"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:257
+msgid "manual"
+msgstr ""
+
+#: assets/src/admin/components/ScriptsTab.js:258
+msgid "auto"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:6
+msgid "Add a valid GTM container ID"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:7
+msgid "Google Tag Manager step done"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:11
+msgid "Review your banner text"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:12
+msgid "Banner text reviewed"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:16
+msgid "Link your privacy policy"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:17
+msgid "Privacy policy linked"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:21
+msgid "Test the banner in a private window"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:22
+msgid "Banner tested"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:55
+msgid "Add ID"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:58
+msgid "I don’t use GTM"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:66
+msgid "Edit"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:69
+msgid "Looks good as is"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:76
+msgid "Choose page"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:89
+msgid "Open site in a new tab"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:92
+msgid "Mark as tested"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:106
+msgid "Setup checklist"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:111
+msgid "Setup complete"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:112
+msgid "Finish setting up"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:124
+msgid "Setup progress"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:143
+msgid " (done)"
+msgstr ""
+
+#: assets/src/admin/components/SetupChecklist.js:144
+msgid " (to do)"
 msgstr ""

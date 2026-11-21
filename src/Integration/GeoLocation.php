@@ -82,6 +82,16 @@ final class GeoLocation {
 	}
 
 	/**
+	 * Regulated country codes — single source for both banner gating and
+	 * Consent Mode's regional defaults.
+	 *
+	 * @return string[]
+	 */
+	public static function regions(): array {
+		return self::EU_COUNTRIES;
+	}
+
+	/**
 	 * Whether visitor is in regulated EU/EEA/UK/CH set.
 	 */
 	public function isEU(): bool {

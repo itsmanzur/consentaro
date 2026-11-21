@@ -179,6 +179,36 @@ final class SettingsTest extends TestCase {
 		$this->assertFalse( $by_id['test'] );
 	}
 
+	public function test_consent_mode_settings_default_and_sanitize(): void {
+		$s = $this->settings();
+
+		$d = $s->getSettings();
+		$this->assertSame( 'denied_everywhere', $d['consent_default_mode'] );
+		$this->assertFalse( $d['url_passthrough'] );
+		$this->assertFalse( $d['ads_data_redaction'] );
+		$this->assertSame( 500, $d['wait_for_update_ms'] );
+
+		$bad = $s->saveSettings( array( 'consent_default_mode' => 'everything-granted', 'wait_for_update_ms' => 'abc' ) );
+		$this->assertSame( 'denied_everywhere', $bad['consent_default_mode'] );
+		$this->assertContains( 'consent_default_mode', $bad['rejected'] );
+		$this->assertContains( 'wait_for_update_ms', $bad['rejected'] );
+		$this->assertSame( 500, $bad['wait_for_update_ms'] );
+
+		$ok = $s->saveSettings( array( 'consent_default_mode' => 'regional', 'url_passthrough' => true, 'ads_data_redaction' => true, 'wait_for_update_ms' => 99999 ) );
+		$this->assertSame( 'regional', $ok['consent_default_mode'] );
+		$this->assertTrue( $ok['url_passthrough'] );
+		$this->assertTrue( $ok['ads_data_redaction'] );
+		$this->assertSame( 2000, $ok['wait_for_update_ms'] );
+
+		$this->assertSame( 0, $s->saveSettings( array( 'wait_for_update_ms' => -10 ) )['wait_for_update_ms'] );
+
+		// A corrupted stored value is normalised on read.
+		$this->stored = array( 'consent_default_mode' => 'weird', 'wait_for_update_ms' => 'x' );
+		$read         = $s->getSettings();
+		$this->assertSame( 'denied_everywhere', $read['consent_default_mode'] );
+		$this->assertSame( 500, $read['wait_for_update_ms'] );
+	}
+
 	public function test_turning_the_log_on_records_the_start_date(): void {
 		$this->settings()->saveSettings( array( 'consent_log_enabled' => true ) );
 

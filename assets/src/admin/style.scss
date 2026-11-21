@@ -1783,3 +1783,63 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	opacity: 0.45;
 	cursor: default;
 }
+
+// Consent Mode card
+.consentaro-admin__note {
+	margin: 0;
+	font-size: 13px;
+	color: #50575e;
+
+	&--warn {
+		padding: 10px 12px;
+		border: 1px solid #f5d27a;
+		border-radius: 4px;
+		background: #fff8e5;
+		color: #1e1e1e;
+	}
+}
+
+.consentaro-sr-live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.consentaro-check {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.consentaro-check__item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 12px;
+	padding: 8px 12px;
+	border: 1px solid #dcdcde;
+	border-left-width: 4px;
+	border-radius: 4px;
+	background: #fcfcfc;
+	font-size: 13px;
+
+	&--ok { border-left-color: $consentaro-teal; }
+	&--warn { border-left-color: #996800; background: #fff8e5; }
+	&--error { border-left-color: #b32d2e; background: #fcf0f1; }
+	&--info { border-left-color: #2271b1; }
+}
+
+.consentaro-check__badge {
+	flex: 0 0 90px;
+	font-weight: 600;
+}
+
+.consentaro-check__msg {
+	flex: 1 1 240px;
+}

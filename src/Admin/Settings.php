@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Consentaro\Consent\ConsentMode;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Integration\TrackerSignatures;
 
@@ -235,6 +236,10 @@ final class Settings {
 			'script_overrides' => array(),
 			'consent_log_enabled'   => false,
 			'consent_expiry_months' => 12,
+			'consent_default_mode'  => ConsentMode::MODE_DENIED,
+			'url_passthrough'       => false,
+			'ads_data_redaction'    => false,
+			'wait_for_update_ms'    => ConsentMode::DEFAULT_WAIT_MS,
 			'gtm_skipped'      => false,
 			'banner_confirmed' => false,
 			'setup_tested'     => false,
@@ -269,6 +274,12 @@ final class Settings {
 		$merged                    = array_merge( $defaults, $stored );
 		$merged['banner']          = array_merge( $defaults['banner'], is_array( $stored['banner'] ?? null ) ? $stored['banner'] : array() );
 		$merged['script_overrides'] = is_array( $merged['script_overrides'] ?? null ) ? $merged['script_overrides'] : array();
+
+		// Anything but the literal 'regional' (or a bad wait value) falls back to the safe default.
+		$merged['consent_default_mode'] = ConsentMode::MODE_REGIONAL === $merged['consent_default_mode'] ? ConsentMode::MODE_REGIONAL : ConsentMode::MODE_DENIED;
+		$merged['url_passthrough']      = ! empty( $merged['url_passthrough'] );
+		$merged['ads_data_redaction']   = ! empty( $merged['ads_data_redaction'] );
+		$merged['wait_for_update_ms']   = ConsentMode::clampWait( $merged['wait_for_update_ms'] );
 
 		// A stored empty string must never blank the banner copy or a button.
 		if ( '' === trim( (string) $merged['banner']['text'] ) ) {
@@ -387,6 +398,27 @@ final class Settings {
 				$current['consent_expiry_months'] = max( 1, min( 24, absint( $data['consent_expiry_months'] ) ) );
 			} else {
 				$rejected[] = 'consent_expiry_months';
+			}
+		}
+		if ( isset( $data['consent_default_mode'] ) ) {
+			$mode = sanitize_key( (string) $data['consent_default_mode'] );
+			if ( ConsentMode::MODE_REGIONAL === $mode || ConsentMode::MODE_DENIED === $mode ) {
+				$current['consent_default_mode'] = $mode;
+			} else {
+				$current['consent_default_mode'] = ConsentMode::MODE_DENIED;
+				$rejected[]                      = 'consent_default_mode';
+			}
+		}
+		foreach ( array( 'url_passthrough', 'ads_data_redaction' ) as $mode_flag ) {
+			if ( isset( $data[ $mode_flag ] ) ) {
+				$current[ $mode_flag ] = (bool) $data[ $mode_flag ];
+			}
+		}
+		if ( isset( $data['wait_for_update_ms'] ) ) {
+			if ( is_numeric( $data['wait_for_update_ms'] ) ) {
+				$current['wait_for_update_ms'] = ConsentMode::clampWait( $data['wait_for_update_ms'] );
+			} else {
+				$rejected[] = 'wait_for_update_ms';
 			}
 		}
 		if ( isset( $data['script_overrides'] ) && is_array( $data['script_overrides'] ) ) {

@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Consent\ConsentMode;
+use Consentaro\Consent\Diagnostics;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Integration\GeoLocation;
 use WP_Error;
@@ -126,6 +127,16 @@ final class REST_Controller {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'applyImport' ),
+				'permission_callback' => array( $this, 'canManage' ),
+			)
+		);
+
+		register_rest_route(
+			'consentaro/v1',
+			'/consent-mode/check',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'consentModeCheck' ),
 				'permission_callback' => array( $this, 'canManage' ),
 			)
 		);
@@ -321,6 +332,16 @@ final class REST_Controller {
 				'settings' => $settings->getSettings(),
 			)
 		);
+	}
+
+	/**
+	 * GET /consent-mode/check — loopback diagnostic of the site's own HTML.
+	 */
+	public function consentModeCheck(): WP_REST_Response {
+		/** @var Diagnostics $diagnostics */
+		$diagnostics = $this->container->get( 'diagnostics' );
+
+		return rest_ensure_response( $diagnostics->run() );
 	}
 
 	/**

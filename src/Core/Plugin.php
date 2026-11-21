@@ -24,6 +24,7 @@ use Consentaro\Compatibility\CachePlugins;
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Consent\ConsentMode;
 use Consentaro\Consent\CookieStorage;
+use Consentaro\Consent\Diagnostics;
 use Consentaro\Frontend\Assets;
 use Consentaro\Frontend\Banner;
 use Consentaro\Integration\GeoLocation;
@@ -144,6 +145,13 @@ final class Plugin {
 			'import',
 			static function ( ServiceContainer $container ): Import {
 				return new Import( $container );
+			}
+		);
+
+		$c->set(
+			'diagnostics',
+			static function ( ServiceContainer $container ): Diagnostics {
+				return new Diagnostics( $container );
 			}
 		);
 
