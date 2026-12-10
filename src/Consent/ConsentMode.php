@@ -286,6 +286,12 @@ final class ConsentMode {
 	 * @return array<string, string>
 	 */
 	public function allDenied(): array {
-		return $this->getDefaultStates();
+		// Built here, not from getDefaultStates(): a filter may start some visitors from "granted",
+		// and their "Deny All" must still deny.
+		$states = array();
+		foreach ( self::TYPES as $type ) {
+			$states[ $type ] = in_array( $type, array( 'functionality_storage', 'security_storage' ), true ) ? 'granted' : 'denied';
+		}
+		return $states;
 	}
 }

@@ -221,6 +221,23 @@ final class ConsentModeTest extends TestCase {
 		$this->assertSame( 500, ConsentMode::clampWait( 'abc' ) );
 	}
 
+	public function test_deny_all_ignores_a_filter_that_grants_the_defaults(): void {
+		add_filter(
+			'consentaro_default_consent_states',
+			static fn( array $states ): array => array_fill_keys( array_keys( $states ), 'granted' )
+		);
+
+		$denied = ( new ConsentMode() )->allDenied();
+
+		$this->assertSame( 'denied', $denied['ad_storage'] );
+		$this->assertSame( 'denied', $denied['analytics_storage'] );
+		$this->assertSame( 'denied', $denied['ad_user_data'] );
+		$this->assertSame( 'denied', $denied['ad_personalization'] );
+		$this->assertSame( 'denied', $denied['personalization_storage'] );
+		$this->assertSame( 'granted', $denied['functionality_storage'] );
+		$this->assertSame( 'granted', $denied['security_storage'] );
+	}
+
 	public function test_all_granted_preset(): void {
 		$mode = new ConsentMode();
 		$all  = $mode->allGranted();
