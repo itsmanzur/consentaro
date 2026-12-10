@@ -40,6 +40,20 @@ final class WPConsentAPITest extends TestCase {
 		$this->assertSame( 'deny', $map['preferences'] );
 	}
 
+	public function test_personalization_maps_to_preferences(): void {
+		$map = WPConsentAPI::mapStates( array( 'personalization_storage' => 'granted' ) );
+
+		$this->assertSame( 'allow', $map['preferences'] );
+		$this->assertSame( 'deny', $map['statistics'] );
+		$this->assertSame( 'deny', $map['marketing'] );
+	}
+
+	public function test_analytics_covers_anonymous_statistics(): void {
+		$map = WPConsentAPI::mapStates( array( 'analytics_storage' => 'granted' ) );
+
+		$this->assertSame( 'allow', $map['statistics-anonymous'] );
+	}
+
 	public function test_marketing_needs_all_three_advertising_signals(): void {
 		$ads = array(
 			'ad_storage'         => 'granted',

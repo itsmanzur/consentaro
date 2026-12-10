@@ -4,7 +4,7 @@ Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,7 +99,7 @@ Go to Consentaro → General → Consent Mode and press "Run check". Consentaro 
 
 = Does Consentaro work with the WP Consent API? =
 
-Yes. If the WP Consent API plugin is active, Consentaro passes the visitor's choice on to it, so other compatible plugins can respect it. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising options are allowed. Nothing changes if that plugin is not installed.
+Yes. If the WP Consent API plugin is active, Consentaro passes the visitor's choice on to it, so other compatible plugins can respect it. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising options are allowed. Nothing changes if that plugin is not installed. If you use full-page caching, make sure your cache varies by the consentaro_state cookie, so one visitor's choice is never served to another.
 
 = Is Consentaro free? =
 
@@ -176,7 +176,7 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 == Changelog ==
 
 = 1.9.0 =
-* Added: WP Consent API integration — the visitor's choice is shared with compatible plugins when the WP Consent API plugin is active
+* Added: WP Consent API integration — the visitor's choice is shared with compatible plugins when the WP Consent API plugin is active. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising signals are granted. Nothing changes if that plugin is not installed
 
 = 1.8.0 =
 * Added: Consent Mode card on the General tab with optional url_passthrough and ads_data_redaction settings and a "Wait for update" setting (0–2000 ms), all matching earlier behaviour while untouched
@@ -261,6 +261,9 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 * React admin: Guide, General, and Design tabs
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Shares the visitor's consent choice with compatible plugins through the WP Consent API. Nothing changes if that plugin is not installed.
 
 = 1.8.0 =
 Adds optional Consent Mode settings (url_passthrough, ads_data_redaction, regional defaults, wait time) and a Consent Mode Check, fixes denied categories being un-blocked after a visitor's first page, and records policy version and country in the optional Consent Log. Consent Mode behaviour stays the same until you turn an option on.
