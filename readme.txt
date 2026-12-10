@@ -97,6 +97,10 @@ Technically yes, but think carefully first. Under Consent Mode you can choose "D
 
 Go to Consentaro → General → Consent Mode and press "Run check". Consentaro loads your home page from your own server (nothing is sent to a third party) and reports whether its default command is present, comes before any Google tag, is the only one on the page, and includes all four Consent Mode v2 signals. Some hosts block this kind of request; the result then says "unknown", and you can use View Source on your site and search for data-consentaro-consent instead.
 
+= Does Consentaro work with the WP Consent API? =
+
+Yes. If the WP Consent API plugin is active, Consentaro passes the visitor's choice on to it, so other compatible plugins can respect it. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising options are allowed. Nothing changes if that plugin is not installed.
+
 = Is Consentaro free? =
 
 Yes. The plugin on WordPress.org is free, with no account or subscription needed.
@@ -170,6 +174,9 @@ If geo-targeting is enabled in the plugin settings and the visitor's country can
 This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/docs/legal), [Privacy Policy](https://ip-api.com/docs/legal).
 
 == Changelog ==
+
+= 1.9.0 =
+* Added: WP Consent API integration — the visitor's choice is shared with compatible plugins when the WP Consent API plugin is active
 
 = 1.8.0 =
 * Added: Consent Mode card on the General tab with optional url_passthrough and ads_data_redaction settings and a "Wait for update" setting (0–2000 ms), all matching earlier behaviour while untouched

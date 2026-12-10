@@ -98,6 +98,7 @@ $required = @(
 	"assets\js\banner.js",
 	"assets\js\gtm-loader.js",
 	"assets\js\woo.js",
+	"assets\js\wp-consent.js",
 	"assets\css\banner.css",
 	"consentaro.php",
 	"readme.txt",

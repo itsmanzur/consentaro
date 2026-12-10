@@ -397,3 +397,16 @@ add_action( 'consentaro_after_banner_display', function (): void {
 	echo '<!-- Consentaro banner ends -->';
 } );
 ```
+
+## WP Consent API
+
+When the [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin is active, Consentaro registers itself as compliant, sets the consent type through `wp_get_consent_type` (`optin` where the banner applies or a choice was made, otherwise `optout`) and mirrors each choice with `wp_set_consent()` in the browser.
+
+| Consentaro (Consent Mode) | WP Consent API category |
+|---|---|
+| always | `functional` |
+| `personalization_storage` | `preferences` |
+| `analytics_storage` | `statistics`, `statistics-anonymous` |
+| `ad_storage` + `ad_user_data` + `ad_personalization` (all three) | `marketing` |
+
+Browser event `consentaro:decided` (on `document`, `detail` = Consent Mode states) fires as soon as a choice is saved, before any page reload.

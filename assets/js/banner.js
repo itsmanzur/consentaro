@@ -105,6 +105,8 @@
 		clearTrap();
 		if (root && root.parentNode) root.parentNode.removeChild(root);
 		root = null;
+		// Integrations (WP Consent API) must hear the choice before any reload below.
+		document.dispatchEvent(new CustomEvent('consentaro:decided', { detail: consent }));
 		// Keep the dialog so a "Cookie settings" link can reopen it later.
 		applyStates(consent);
 		closeModal();

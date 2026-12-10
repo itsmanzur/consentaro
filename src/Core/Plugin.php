@@ -31,6 +31,7 @@ use Consentaro\Integration\GeoLocation;
 use Consentaro\Integration\GTM;
 use Consentaro\Integration\ScriptBlocker;
 use Consentaro\Integration\WooCommerce;
+use Consentaro\Integration\WPConsentAPI;
 
 /**
  * Singleton plugin orchestrator.
@@ -219,6 +220,7 @@ final class Plugin {
 		$this->container->get( 'script_blocker' )->register();
 		$this->container->get( 'consent_log' )->register();
 		$this->container->get( 'preview' )->register();
+		( new WPConsentAPI( $this->container ) )->register();
 		( new ReviewNotice() )->register();
 
 		// WooCommerce may load after us on plugins_loaded.
