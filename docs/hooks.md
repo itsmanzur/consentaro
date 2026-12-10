@@ -398,6 +398,10 @@ add_action( 'consentaro_after_banner_display', function (): void {
 } );
 ```
 
+## Sharing a choice across subdomains
+
+`consentaro_cookie_domain` (default `''`) sets the consent cookie's domain, e.g. `example.com`. It is ignored unless the site's host is that domain or a subdomain of it. `consentaro_cookie_expire_domains` lists other scopes to clear when the cookie is written (`''` = this host only). Sites that share a cookie must report the same `consentaro_policy_version`.
+
 ## WP Consent API
 
 When the [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin is active, Consentaro registers itself as compliant, sets the consent type through `wp_get_consent_type` (`optin` where the banner applies or a choice was made, otherwise `optout`) and mirrors each choice with `wp_set_consent()` in the browser.
