@@ -484,6 +484,47 @@ h2.h2{font-size:46px; font-weight:800; color:var(--ink); max-width:660px;}
 .price-feats li.pro-feat .pf-ic{color:var(--pro-purple);}
 .price-card .btn{width:100%; justify-content:center;}
 
+/* Pricing: billing toggle, three site tiers, shared feature list */
+.bill-toggle{display:inline-flex; gap:4px; padding:5px; margin-top:28px; background:var(--surface); border:1.5px solid var(--border); border-radius:999px;}
+.bill-toggle button{border:0; background:transparent; font:inherit; font-weight:700; font-size:14.5px; color:var(--muted); padding:11px 26px; border-radius:999px; cursor:pointer; transition:background 200ms, color 200ms;}
+.bill-toggle button:hover{color:var(--ink);}
+.bill-toggle button[aria-pressed="true"]{background:var(--teal); color:#fff;}
+.bill-toggle button:focus-visible{outline:3px solid var(--teal-glow); outline-offset:2px;}
+.bill-best{display:inline-block; margin-left:6px; padding:2px 9px; border-radius:999px; background:var(--gold); color:var(--ink); font-size:10.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; vertical-align:middle;}
+.tier-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap-card); max-width:1100px; margin:52px auto 0; align-items:stretch;}
+.tier-grid .price-card{display:flex; flex-direction:column; padding:36px 30px;}
+.tier-grid .price-card.featured{transform:translateY(-10px);}
+.tier-grid .price-card.featured:hover{transform:translateY(-14px);}
+.tier-for{font-size:14.5px; color:var(--muted); margin-bottom:14px;}
+.tier-sites{display:inline-block; align-self:flex-start; padding:4px 14px; border-radius:999px; background:var(--mint); color:var(--teal-d); font-size:13px; font-weight:700;}
+.tier-per{min-height:22px; margin:0 0 18px; font-size:13.5px; font-weight:600; color:var(--teal-d);}
+.tier-incl{font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:26px; flex:1;}
+.tier-grid .price-card .btn{margin-top:auto;}
+.checkout-msg{min-height:22px; margin:18px auto 0; text-align:center; font-size:14px; font-weight:600; color:var(--gold-d);}
+.pro-groups{display:grid; grid-template-columns:repeat(2,1fr); gap:var(--gap-card); max-width:1100px; margin:34px auto 0;}
+.pro-group{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); padding:28px 28px 22px;}
+.pro-group h4{font-size:17px; font-weight:800; margin-bottom:14px; color:var(--ink);}
+.pro-group ul{display:flex; flex-direction:column; gap:11px; list-style:none; padding:0; margin:0;}
+.pro-group li{position:relative; padding-left:22px; font-size:14.5px; line-height:1.6; color:var(--muted);}
+.pro-group li::before{content:"✓"; position:absolute; left:0; color:var(--pro-purple); font-weight:800;}
+.pro-group li b{color:var(--ink);}
+.pro-group code{font-size:12.5px; background:var(--mint); color:var(--teal-d); padding:1px 6px; border-radius:6px;}
+.pro-group-note{display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:16px; background:var(--mint); border-color:transparent;}
+.pro-group-note p{font-size:15px; color:var(--ink); line-height:1.7;}
+.price-req{margin-top:34px; text-align:center; font-size:14px; color:var(--muted);}
+.price-trust{margin-top:8px; text-align:center; font-size:13.5px; font-weight:600; color:var(--muted-2);}
+#pricing-faq{margin-top:44px;}
+@media (max-width:1080px){
+  .tier-grid{grid-template-columns:1fr; max-width:520px;}
+  .tier-grid .price-card.featured{order:-1; transform:none;}
+  .tier-grid .price-card.featured:hover{transform:translateY(-4px);}
+  .pro-groups{grid-template-columns:1fr; max-width:640px;}
+}
+@media (max-width:767px){
+  .bill-toggle button{padding:10px 18px;}
+  .pro-group{padding:24px 20px 18px;}
+}
+
 /* ===== TESTIMONIALS ===== */
 #testimonials{background:var(--surface);}
 .testi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap-card); margin-top:52px;}
@@ -1674,50 +1715,119 @@ h2.h2{font-size:46px; font-weight:800; color:var(--ink); max-width:660px;}
 <!-- ============================================================= -->
 <section id="pricing" class="section" data-mod="mod-pricing">
   <div class="wrap">
-    <div class="reveal center" style="max-width:600px;margin-bottom:0;">
+    <div class="reveal center" style="max-width:640px;margin-bottom:0;">
       <div class="eyebrow">Simple Pricing</div>
-      <h2 class="h2 center" style="margin-top:14px;">One flat price. No surprises.</h2>
-      <p class="lede center">Free forever for the core plugin. Pro unlocks the Consent Log viewer and upcoming advanced features.</p>
-    </div>
-    <div class="pricing-grid">
-      <!-- Free -->
-      <div class="price-card reveal">
-        <div class="badge-free" style="font-size:12px;margin-bottom:14px;">FREE FOREVER</div>
-        <h3>Consentaro Free</h3>
-        <div class="amount">$<sup></sup>0<span>/month</span></div>
-        <p class="desc">Everything you need for GDPR-compliant cookie consent. No account required, no pageview limits, no expiry.</p>
-        <ul class="price-feats">
-          <li><span class="pf-ic">✓</span>Google Consent Mode v2</li>
-          <li><span class="pf-ic">✓</span>Cookie banner with 4 positions</li>
-          <li><span class="pf-ic">✓</span>Live design preview & 4 themes</li>
-          <li><span class="pf-ic">✓</span>Automatic script blocking</li>
-          <li><span class="pf-ic">✓</span>WooCommerce event gating</li>
-          <li><span class="pf-ic">✓</span>Geo-based banner display</li>
-          <li><span class="pf-ic">✓</span>Anonymous insights dashboard</li>
-          <li><span class="pf-ic">✓</span>Consent log + CSV export</li>
-          <li><span class="pf-ic">✓</span>WPML & Polylang support</li>
-          <li><span class="pf-ic">✓</span>Complianz import</li>
-          <li><span class="pf-ic">✓</span>Developer hooks reference</li>
-          <li><span class="pf-ic">✓</span>Cache-plugin compatible</li>
-        </ul>
-        <a href="https://wordpress.org/plugins/consentaro/" target="_blank" rel="noopener" class="btn btn-teal">Install Free on WordPress.org</a>
+      <h2 class="h2 center" style="margin-top:14px;">Pick your number of sites. Every plan includes every Pro feature.</h2>
+      <p class="lede center">The core plugin is free forever. Pro adds proof of consent, cookie scanning, one-switch blocking, region rules and insights.</p>
+      <div class="bill-toggle" role="group" aria-label="Billing period">
+        <button type="button" data-bill="annual" aria-pressed="true">Yearly</button>
+        <button type="button" data-bill="lifetime" aria-pressed="false">Lifetime <span class="bill-best">Best value</span></button>
       </div>
-      <!-- Pro -->
-      <div class="price-card featured reveal">
-        <div class="price-badge">⭐ PRO</div>
-        <h3>Consentaro Pro</h3>
-        <div class="amount" style="color:var(--pro-purple);">$<sup></sup>??<span>/year</span></div>
-        <p class="desc">All Free features, plus the Consent Log Viewer and future Pro-only modules as they ship.</p>
-        <ul class="price-feats">
-          <li><span class="pf-ic">✓</span><strong>Everything in Free, plus:</strong></li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>Consent Log Viewer in wp-admin</li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>Search & filter by date, action, RID</li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>Sortable columns (date, action)</li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>Advanced reporting <em style="font-size:12px;">(coming soon)</em></li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>Priority support from the developer</li>
-          <li class="pro-feat"><span class="pf-ic" style="color:var(--pro-purple);">★</span>All future Pro features included</li>
+    </div>
+
+    <div class="tier-grid">
+      <!-- Single -->
+      <div class="price-card reveal" data-tier-card="single">
+        <h3>Single</h3>
+        <p class="tier-for">For one website</p>
+        <div class="tier-sites">1 site</div>
+        <div class="amount"><sup>$</sup><b data-price="single">49</b><span data-unit>/year</span></div>
+        <p class="tier-per">&nbsp;</p>
+        <p class="tier-incl">All Pro features included<br><span data-support>Updates &amp; support for 1 year</span></p>
+        <button type="button" class="btn btn-ghost" data-checkout-tier="single">Get Single</button>
+      </div>
+      <!-- Plus -->
+      <div class="price-card featured reveal" data-tier-card="plus">
+        <div class="price-badge">Most Popular</div>
+        <h3>Plus</h3>
+        <p class="tier-for">For owners with a few sites</p>
+        <div class="tier-sites">5 sites</div>
+        <div class="amount" style="color:var(--pro-purple);"><sup>$</sup><b data-price="plus">99</b><span data-unit>/year</span></div>
+        <p class="tier-per">Under $20 per site</p>
+        <p class="tier-incl">All Pro features included<br><span data-support>Updates &amp; support for 1 year</span></p>
+        <button type="button" class="btn btn-pro" data-checkout-tier="plus">Get Plus</button>
+      </div>
+      <!-- Agency -->
+      <div class="price-card reveal" data-tier-card="agency">
+        <h3>Agency</h3>
+        <p class="tier-for">For agencies &amp; freelancers</p>
+        <div class="tier-sites">25 sites</div>
+        <div class="amount"><sup>$</sup><b data-price="agency">199</b><span data-unit>/year</span></div>
+        <p class="tier-per">Under $8 per site</p>
+        <p class="tier-incl">All Pro features included<br><span data-support>Updates &amp; support for 1 year</span></p>
+        <button type="button" class="btn btn-ghost" data-checkout-tier="agency">Get Agency</button>
+      </div>
+    </div>
+    <p class="checkout-msg" id="checkout-msg" role="status" aria-live="polite"></p>
+
+    <!-- Shared feature list -->
+    <div class="pro-groups reveal">
+      <div class="pro-group">
+        <h4><span aria-hidden="true">🧾</span> Proof of consent</h4>
+        <ul>
+          <li><b>Consent Log viewer</b> — search, filter by date/action, sort and paginate every decision</li>
+          <li><b>Consent receipts</b> — every choice one browser made, with policy version and region, printable / save as PDF</li>
+          <li>Keep logs up to 10 years (120 months)</li>
+          <li>Monthly CSV export emailed automatically, with a summary of last month's numbers</li>
         </ul>
-        <a href="#" class="btn btn-pro">Get Pro License →</a>
+      </div>
+      <div class="pro-group">
+        <h4><span aria-hidden="true">🍪</span> Cookies &amp; blocking</h4>
+        <ul>
+          <li><b>Cookie scanner</b> — finds cookies on your pages and warns about anything set before consent; optional weekly rescan</li>
+          <li>Cookie list shortcode <code>[consentaro_cookie_list]</code> for your cookie policy page</li>
+          <li><b>One-switch blocking templates</b>: GA4, Clarity, Hotjar, Meta, TikTok, Pinterest, LinkedIn, X, Microsoft Ads, Snapchat, Google Ads, YouTube, Vimeo, Google Maps and more</li>
+          <li><b>Embed placeholders</b> — YouTube, Maps and other iframes stay blocked until the visitor clicks "Allow and load"</li>
+        </ul>
+      </div>
+      <div class="pro-group">
+        <h4><span aria-hidden="true">🌍</span> Regions &amp; control</h4>
+        <ul>
+          <li><b>Per-region rules</b>: ask first, notice with opt-out, or no banner (EEA, UK and Switzerland always ask first)</li>
+          <li>Honours Global Privacy Control (GPC)</li>
+          <li><b>"Ask everyone again"</b> — re-show the banner to all visitors when your policy changes</li>
+        </ul>
+      </div>
+      <div class="pro-group">
+        <h4><span aria-hidden="true">📊</span> Insights &amp; optimisation</h4>
+        <ul>
+          <li>Accept / deny / customise rates for 7–365 days, compared with the previous period</li>
+          <li>Breakdowns by category, region and policy version</li>
+          <li><b>A/B test banner wording</b> and compare accept rates with a confidence figure</li>
+        </ul>
+      </div>
+      <div class="pro-group">
+        <h4><span aria-hidden="true">🛒</span> WooCommerce</h4>
+        <ul>
+          <li><code>view_cart</code> and <code>begin_checkout</code> events sent to the dataLayer only after analytics consent</li>
+        </ul>
+      </div>
+      <div class="pro-group pro-group-note">
+        <p>Built on the free Consentaro plugin. No external consent service — your data stays on your site.</p>
+        <a class="btn btn-ghost btn-sm" href="https://wordpress.org/plugins/consentaro/" target="_blank" rel="noopener">Just need the banner? Install Free</a>
+      </div>
+    </div>
+
+    <!-- TODO: confirm the refund period and the payment methods match the Freemius settings before launch. -->
+    <p class="price-req">Requires the free Consentaro plugin. WordPress 6.6+, PHP 8.0+.</p>
+    <p class="price-trust">14-day money-back guarantee · Secure checkout via Freemius · Stripe &amp; PayPal</p>
+
+    <div class="faq-list reveal" id="pricing-faq">
+      <div class="faq-item">
+        <button class="faq-q">What happens if my license expires? <span class="faq-plus"></span></button>
+        <div class="faq-a"><p>Your banner, blocking, region rules and policy version keep working exactly as set up, so visitors are never re-asked and trackers never start loading. Only the Pro screens, scanner, reports, exports and A/B test pause until you renew.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I upgrade from Single to Plus later? <span class="faq-plus"></span></button>
+        <div class="faq-a"><p>Yes, you only pay the difference (prorated).</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Does Pro work on multisite? <span class="faq-plus"></span></button>
+        <div class="faq-a"><p>Yes. Settings are per site, and each site you activate uses one of your license's site slots.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Is this legal advice? <span class="faq-plus"></span></button>
+        <div class="faq-a"><p>No. Consentaro helps you collect and prove consent, but which laws apply to you is a question for a qualified professional.</p></div>
       </div>
     </div>
   </div>
@@ -1891,6 +2001,16 @@ h2.h2{font-size:46px; font-weight:800; color:var(--ink); max-width:660px;}
 <!-- ============================================================= -->
 <!-- JAVASCRIPT -->
 <!-- ============================================================= -->
+<script src="https://checkout.freemius.com/js/v1/" defer></script>
+<script>
+// Freemius checkout: every ID lives here.
+const CONSENTARO_CHECKOUT = {
+  product_id: 45800,
+  public_key: 'pk_XXXX',   // TODO: Freemius → Consentaro Pro → Settings → Keys
+  plan_id: 80646,
+  pricing: { single: 121891, plus: 121892, agency: 121893 }   // TODO: confirm these ids in Freemius → Plans → Pricing
+};
+</script>
 <script>
 // ===== PARTICLES =====
 (function(){
@@ -2362,6 +2482,44 @@ if(demoVideo){
   demoVideo.addEventListener('click',()=>alert('📹 Demo video coming soon! Check the WordPress.org plugin page for setup screenshots.'));
   demoVideo.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') demoVideo.click(); });
 }
+
+// ===== PRICING: billing toggle + Freemius checkout =====
+(function(){
+  const PRICES = { single:{annual:49, lifetime:129}, plus:{annual:99, lifetime:249}, agency:{annual:199, lifetime:499} };
+  const buttons = document.querySelectorAll('.bill-toggle [data-bill]');
+  let billing = 'annual';
+
+  function render(){
+    document.querySelectorAll('[data-price]').forEach(el=>{ el.textContent = PRICES[el.dataset.price][billing]; });
+    document.querySelectorAll('[data-unit]').forEach(el=>{ el.textContent = billing === 'lifetime' ? ' one-time' : '/year'; });
+    document.querySelectorAll('[data-support]').forEach(el=>{ el.textContent = billing === 'lifetime' ? 'Lifetime updates & support' : 'Updates & support for 1 year'; });
+    buttons.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.bill === billing)));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>{ billing = b.dataset.bill; render(); }));
+
+  const msg = document.getElementById('checkout-msg');
+  document.querySelectorAll('[data-checkout-tier]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tier = btn.dataset.checkoutTier;
+      const ready = window.FS && window.FS.Checkout && CONSENTARO_CHECKOUT.pricing[tier] && !/X{3,}/.test(CONSENTARO_CHECKOUT.public_key);
+      if(!ready){
+        if(msg) msg.textContent = 'Checkout is not available yet. Please try again soon.';
+        return;
+      }
+      if(msg) msg.textContent = '';
+      new FS.Checkout({
+        product_id: CONSENTARO_CHECKOUT.product_id,
+        plan_id: CONSENTARO_CHECKOUT.plan_id,
+        public_key: CONSENTARO_CHECKOUT.public_key
+      }).open({
+        name: 'Consentaro Pro',
+        pricing_id: CONSENTARO_CHECKOUT.pricing[tier],
+        billing_cycle: billing === 'lifetime' ? 'lifetime' : 'annual',
+        success: () => { window.location.href = '/thank-you/'; }
+      });
+    });
+  });
+})();
 
 // Trigger initial toc update
 updateToc();
