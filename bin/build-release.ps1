@@ -116,7 +116,19 @@ if (Test-Path $outZip) {
 }
 
 Write-Host "Creating $outZip ..."
-Compress-Archive -Path $staging -DestinationPath $outZip -Force
+# Not Compress-Archive: on Windows PowerShell 5.1 it writes backslash paths, which Linux hosts
+# unpack as file names instead of folders, so the plugin does not load.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::Open($outZip, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+	Get-ChildItem -Path $staging -Recurse -Force -File | ForEach-Object {
+		$entry = $_.FullName.Substring($stagingParent.Length).TrimStart("\", "/").Replace("\", "/")
+		[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entry)
+	}
+} finally {
+	$zip.Dispose()
+}
 
 $size = (Get-Item $outZip).Length
 Write-Host ("Done: {0} ({1:N0} bytes)" -f $outZip, $size)

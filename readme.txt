@@ -4,7 +4,7 @@ Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,10 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 
 == Changelog ==
 
+= 1.9.1 =
+* Fixed: when a filter on the default consent states (for example from an add-on) started some visitors as "granted", their "Deny All" was saved as granted too. "Deny All" now always denies everything optional.
+* Added: `consentaro_cookie_domain` and `consentaro_cookie_expire_domains` filters, so a visitor's choice can be shared across subdomains.
+
 = 1.9.0 =
 * Added: WP Consent API integration — the visitor's choice is shared with compatible plugins when the WP Consent API plugin is active. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising signals are granted. Nothing changes if that plugin is not installed
 
@@ -261,6 +265,9 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 * React admin: Guide, General, and Design tabs
 
 == Upgrade Notice ==
+
+= 1.9.1 =
+Fixes "Deny All" being saved as granted when a filter changes the default consent states, for example Consentaro Pro opt-out regions.
 
 = 1.9.0 =
 Shares the visitor's consent choice with compatible plugins through the WP Consent API. Nothing changes if that plugin is not installed.
