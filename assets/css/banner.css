@@ -6,6 +6,8 @@
 .consentaro-banner__panel{pointer-events:auto;background:var(--consentaro-bg);color:var(--consentaro-text);border-radius:var(--consentaro-radius);box-shadow:0 -2px 16px rgba(0,0,0,.12);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:1100px;margin:0 auto}
 .consentaro-banner--bottom-right .consentaro-banner__panel,.consentaro-banner--modal .consentaro-banner__panel{margin:0;max-width:400px;flex-direction:column;align-items:stretch}
 .consentaro-banner__text{margin:0;flex:0 1 220px}
+/* In a column layout the 220px above would be a height, leaving a tall gap. */
+.consentaro-banner--bottom-right .consentaro-banner__text,.consentaro-banner--modal .consentaro-banner__text{flex:0 0 auto}
 .consentaro-banner__buttons{display:flex;flex-wrap:wrap;gap:8px;flex-direction:var(--consentaro-btn-direction);justify-content:var(--consentaro-btn-justify);align-items:var(--consentaro-btn-justify);margin:var(--consentaro-btn-margin)}
 .consentaro-banner__btn{border:0;border-radius:var(--consentaro-btn-radius);padding:10px 14px;cursor:pointer;font:inherit;font-weight:600}
 .consentaro-banner__btn--primary{background:var(--consentaro-btn-bg);color:var(--consentaro-btn-text)}
@@ -19,7 +21,7 @@
 .consentaro-banner__list{list-style:none;margin:0 0 16px;padding:0}
 .consentaro-banner__list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.28);font-size:inherit}
 .consentaro-banner__modal-actions{display:flex;gap:8px;justify-content:flex-end}
-@media(max-width:600px){.consentaro-banner__panel{flex-direction:column;align-items:stretch}.consentaro-banner__buttons{width:100%}.consentaro-banner__btn{flex:1}}
+@media(max-width:600px){.consentaro-banner__panel{flex-direction:column;align-items:stretch}.consentaro-banner__text{flex:0 0 auto}.consentaro-banner__buttons{width:100%}.consentaro-banner__btn{flex:1}}
 .consentaro-banner__btn:focus-visible,.consentaro-banner__list input:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #2FD9AE}
 
 /* [consentaro_settings] link */
