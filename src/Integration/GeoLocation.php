@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Consent\ConsentManager;
 
 /**
@@ -42,6 +43,11 @@ final class GeoLocation {
 	 * Two-letter country code or null when unknown.
 	 */
 	public function getCountryCode(): ?string {
+		// A shared page belongs to no visitor in particular.
+		if ( SharedPage::isActive() ) {
+			return null;
+		}
+
 		/**
 		 * Override detected country (e.g. for testing).
 		 *

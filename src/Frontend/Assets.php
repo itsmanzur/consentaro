@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Consentaro\Admin\Settings;
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Integration\GeoLocation;
 
@@ -101,6 +102,8 @@ final class Assets {
 				// Admin "preview as EU visitor": the banner must not record
 				// real decisions or fire consent updates.
 				'preview' => \Consentaro\Admin\Preview::isActive(),
+				// The page was built for everyone: ask who this visitor is.
+				'shared'  => SharedPage::isActive(),
 			)
 		);
 

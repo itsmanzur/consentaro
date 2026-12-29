@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Consentaro\Admin\Settings;
 use Consentaro\Core\ServiceContainer;
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Integration\GeoLocation;
 use Consentaro\Integration\Services;
@@ -367,7 +368,7 @@ final class Banner {
 		}
 
 		return sprintf(
-			'<div id="consentaro-banner" class="consentaro-banner consentaro-banner--%1$s%9$s" style="%2$s" role="%3$s"%4$s aria-labelledby="consentaro-banner-text">' .
+			'<div id="consentaro-banner" class="consentaro-banner consentaro-banner--%1$s%9$s" style="%2$s" role="%3$s"%4$s aria-labelledby="consentaro-banner-text"%12$s>' .
 				'<div class="consentaro-banner__panel">' .
 					'<div class="consentaro-banner__body" id="consentaro-banner-text">' .
 						'<p class="consentaro-banner__title"%11$s>%10$s</p>' .
@@ -390,7 +391,9 @@ final class Banner {
 			esc_html( $labels['customize'] ),
 			$equal ? ' consentaro-banner--equal' : '',
 			esc_html( $title ),
-			'' === $title ? ' hidden' : ''
+			'' === $title ? ' hidden' : '',
+			// On a shared page banner.js shows it to those who need it.
+			SharedPage::isActive() ? ' hidden' : ''
 		) . $this->buildModalHtml( $style, $equal );
 	}
 

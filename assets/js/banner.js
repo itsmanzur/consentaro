@@ -71,6 +71,29 @@
 		modalTrigger = null;
 	}
 
+	// On shared pages the answer is kept for this tab, for an hour at most, so
+	// that not every page view has to ask the server.
+	var MEMORY = 'consentaro_visitor';
+
+	function remember(who) {
+		if (!cfg.shared) return;
+		try {
+			window.sessionStorage.setItem(
+				MEMORY,
+				JSON.stringify({ at: Date.now(), who: { stored: !!who.stored, banner: who.banner, consent: who.consent, defaults: who.defaults, nonce: who.nonce || cfg.nonce } })
+			);
+		} catch (e) {}
+	}
+
+	function recall() {
+		try {
+			var saved = JSON.parse(window.sessionStorage.getItem(MEMORY));
+			return saved && Date.now() - saved.at < 3600000 ? saved.who : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
 	function gtagUpdate(consent) {
 		window.dataLayer = window.dataLayer || [];
 		function gtag() {
@@ -97,6 +120,7 @@
 
 	function done(data) {
 		var consent = (data && data.update) || (data && data.consent) || {};
+		remember({ stored: true, consent: consent });
 		gtagUpdate(consent);
 		// GTM injection itself (if any is pending) is handled by
 		// gtm-loader.js's own listener on this same event — it's always
@@ -247,14 +271,92 @@
 
 	// Only a banner that covers the page takes focus, and it goes to the panel:
 	// a focus ring on "Accept" would make one answer stand out.
-	var panel = root && root.getAttribute('role') === 'dialog' && root.querySelector('.consentaro-banner__panel');
-	if (
-		panel &&
-		!cfg.preview &&
-		(document.activeElement === document.body || document.activeElement === document.documentElement)
-	) {
-		panel.setAttribute('tabindex', '-1');
-		panel.style.outline = 'none';
-		panel.focus();
+	function focusPanel() {
+		var panel = root && root.getAttribute('role') === 'dialog' && root.querySelector('.consentaro-banner__panel');
+		if (
+			panel &&
+			!cfg.preview &&
+			(document.activeElement === document.body || document.activeElement === document.documentElement)
+		) {
+			panel.setAttribute('tabindex', '-1');
+			panel.style.outline = 'none';
+			panel.focus();
+		}
+	}
+
+	// A choice made inside an embed box counts for the next page too.
+	document.addEventListener('consentaro:updated', function (e) {
+		if (e && e.detail) remember({ stored: true, consent: e.detail });
+	});
+
+	/*
+	 * A shared page (SharedPage.php) is the same for every visitor, so that a page
+	 * cache can keep it: trackers wait and the banner is hidden. Here the server
+	 * says who this visitor is.
+	 */
+	function settle(who) {
+		// A cached page can be older than its nonce.
+		if (who.nonce) {
+			cfg.nonce = who.nonce;
+			if (window.consentaroEmbed) window.consentaroEmbed.nonce = who.nonce;
+		}
+		if (who.stored) {
+			done(who);
+			return;
+		}
+		if (who.banner === false) {
+			var links = document.querySelectorAll('#consentaro-banner,#consentaro-banner-modal,#consentaro-reopen,.consentaro-settings-link');
+			for (var i = 0; i < links.length; i++) links[i].parentNode.removeChild(links[i]);
+			root = modal = null;
+			if (who.defaults === 'granted') gtagUpdate(everything());
+			document.dispatchEvent(new CustomEvent('consentaro:open'));
+			return;
+		}
+		if (root) root.hidden = false;
+		focusPanel();
+		document.dispatchEvent(new CustomEvent('consentaro:undecided'));
+	}
+
+	function everything() {
+		var all = { functionality_storage: 'granted', security_storage: 'granted' };
+		var list = boxes();
+		for (var i = 0; i < list.length; i++) {
+			typesOf(list[i]).forEach(function (type) {
+				all[type] = 'granted';
+			});
+		}
+		return all;
+	}
+
+	function start() {
+		var known = recall();
+		if (known) {
+			settle(known);
+			return;
+		}
+		fetch(cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), {
+			credentials: 'same-origin',
+			cache: 'no-store',
+		})
+			.then(function (r) {
+				if (!r.ok) throw new Error('consentaro-request-failed');
+				return r.json();
+			})
+			.catch(function () {
+				return { banner: true }; // Not sure: ask.
+			})
+			.then(function (who) {
+				if (who.stored || who.banner === false) remember(who);
+				settle(who);
+			});
+	}
+
+	if (!cfg.shared) {
+		focusPanel();
+	} else if (document.readyState === 'complete') {
+		start();
+	} else {
+		// Every deferred listener (trackers, videos, Tag Manager) is there by then.
+		document.addEventListener('DOMContentLoaded', start);
 	}
 })();

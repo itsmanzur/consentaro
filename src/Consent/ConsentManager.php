@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Consentaro\Consent;
 
 use Consentaro\Admin\Settings;
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Integration\GeoLocation;
 
@@ -247,6 +248,10 @@ final class ConsentManager {
 	 * only need "has this visitor already decided?".
 	 */
 	public static function hasCurrentDecision(): bool {
+		if ( SharedPage::isActive() ) {
+			return false;
+		}
+
 		if ( empty( $_COOKIE[ self::COOKIE_NAME ] ) || ! is_string( $_COOKIE[ self::COOKIE_NAME ] ) ) {
 			return false;
 		}
@@ -277,6 +282,10 @@ final class ConsentManager {
 	 * @return array<string, string>|null
 	 */
 	private function getStoredStates(): ?array {
+		if ( SharedPage::isActive() ) {
+			return null;
+		}
+
 		$raw = $this->getRawCookie();
 		if ( null === $raw || ! self::isCurrentVersion( $raw ) ) {
 			return null;

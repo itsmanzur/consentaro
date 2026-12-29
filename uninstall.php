@@ -23,6 +23,7 @@ $consentaro_options = array(
 	'consentaro_review_notice',
 	'consentaro_detected_scripts',
 	'consentaro_scan',
+	'consentaro_pages_version',
 );
 
 foreach ( $consentaro_options as $consentaro_option ) {

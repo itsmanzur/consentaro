@@ -105,4 +105,10 @@
 	document.addEventListener('consentaro:updated', function (e) {
 		loadGranted((e && e.detail) || {});
 	});
+
+	// This visitor needs no banner (found out by the browser on a cached page).
+	document.addEventListener('consentaro:open', function () {
+		var boxes = document.querySelectorAll('[data-consentaro-embed]');
+		for (var i = 0; i < boxes.length; i++) load(boxes[i]);
+	});
 })();

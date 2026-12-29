@@ -473,12 +473,30 @@ final class REST_Controller {
 		/** @var ConsentManager $manager */
 		$manager = $this->container->get( 'consent_manager' );
 
-		return rest_ensure_response(
+		/** @var GeoLocation $geo */
+		$geo    = $this->container->get( 'geo_location' );
+		$stored = $manager->hasStoredConsent();
+		$banner = $geo->shouldShowBanner();
+
+		$response = rest_ensure_response(
 			array(
-				'stored'  => $manager->hasStoredConsent(),
-				'consent' => $manager->getCurrentStates(),
+				'stored'   => $stored,
+				'consent'  => $manager->getCurrentStates(),
+				// For pages built the same for everyone (SharedPage).
+				'banner'   => $banner,
+				'defaults' => ! $stored && ! $banner && array() !== $manager->modeOptions()['regions'] ? 'granted' : 'denied',
+				'nonce'    => wp_create_nonce( 'wp_rest' ),
 			)
 		);
+
+		// The answer is about one visitor: no cache may keep it.
+		$response->header( 'Cache-Control', 'no-store, private' );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+		}
+		do_action( 'litespeed_control_set_nocache', 'consentaro visitor' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
+		return $response;
 	}
 
 	/**
