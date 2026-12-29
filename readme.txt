@@ -4,60 +4,64 @@ Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.9.2
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Ultra-light Google Consent Mode v2 for WordPress. Simple cookie banner, GTM loading after choice, WooCommerce-ready.
+Cookie banner that works from the first minute: finds your trackers, makes them wait for consent, and speaks Google Consent Mode v2.
 
 == Description ==
 
-Consentaro helps your site ask visitors for a clear cookie choice, remember that choice, and tell Google what is allowed — without a heavy cookie suite.
+Consentaro asks your visitors for a clear cookie choice, remembers it, keeps trackers waiting until then, and tells Google what is allowed. It works as soon as you activate it, with no account.
 
-**Who it is for**
+**The first minute**
 
-* Store owners using WooCommerce and Google tags
-* Sites that need Google Consent Mode v2 without complexity
-* Anyone who wants a small, fast consent banner
+Activate it and you see the banner on your own site, the way a visitor from Europe gets it. Pick a style (one of them uses your theme's own colors), see which trackers your site runs, and save.
 
-**What it does**
+**For your visitors**
 
-* Shows a friendly Accept / Deny / Customize banner when needed
-* Sets Google Consent Mode v2 defaults (denied until the visitor chooses)
-* Loads Google Tag Manager only after a choice (or when a banner is not required)
-* Automatically holds known third-party trackers (Analytics, Meta Pixel, TikTok Pixel, and more) inert until the matching consent category is granted, with a review screen to override any script's category
-* Design settings now include live preview (desktop/mobile), border-radius, button layout, font size, and one-click preset themes
-* A new Insights tab shows anonymous daily Accept/Deny/Customize counts — no visitor data, IP addresses, or individual records are ever stored
-* Keyboard-accessible consent banner — focus management, focus trap, and Escape support in the Customize dialog
-* Fully translation-ready admin interface (188+ strings) and frontend banner
-* Optional Consent Log — off by default, keeps an anonymized proof-of-consent record (no IP addresses or personal identifiers) for sites that need it for compliance audits
-* Compatible with WPML and Polylang — set a per-language version of your banner text from Languages → String Translations
-* Optionally focuses the banner on EU/EEA-style visitors (geo helper)
-* Gates WooCommerce dataLayer events (view item, add to cart, purchase) by consent
-* Plays nicely with popular page caches (WP Rocket, LiteSpeed, W3 Total Cache)
-* Includes a plain-English Guide tab in wp-admin
-* Best-effort settings import from Complianz — banner text, position, and colors, with a preview before anything is applied
-* Documented set of filters and actions for developers (see docs/hooks.md on GitHub)
-* A "Cookie settings" link ([consentaro_settings]) so visitors can change their choice later
-* Preview the banner as an EU visitor from wp-admin, without changing any setting
-* A short setup checklist in wp-admin: GTM ID, banner text, privacy policy link and a private-window test
-* Editable banner text and button labels, a privacy policy page picker, and a colour contrast check (WCAG AA)
+* A clear banner with "Accept all" and "Reject all" side by side, in the same style
+* Plain questions (Statistics, Marketing, Personal touches) instead of technical terms
+* A small "Cookie settings" button to change their mind later
+* Videos and maps they can load with one click
+* Works with the keyboard, on phones and in right-to-left languages
+
+**For you**
+
+* **Home** tells you what needs your attention and how visitors answered
+* **Services** scans up to six of your pages and lists the trackers, videos and maps it finds. Choose for each one: wait for consent, or always load
+* **Banner** changes texts, colors, shape and position with a live preview
+* **Records** shows anonymous daily counts, and can keep a consent log for audits (off by default, no IP addresses, CSV export)
+
+**What waits for consent**
+
+* Google Analytics and Google Ads tags through Consent Mode v2 (they set no cookies until allowed; you can also make them wait completely)
+* Meta Pixel, TikTok, LinkedIn, Hotjar, Klaviyo, HubSpot, Mailchimp, Omnisend and more
+* YouTube, Vimeo, Google Maps and social embeds
+* Google Tag Manager, when you enter your container ID
+
+**Also included**
+
+* WooCommerce events (view item, add to cart, purchase) sent only with consent
+* Banner for everyone, or only for visitors from Europe, the UK and Switzerland
+* Works behind page caches: every visitor gets the same cached page, and the browser finds out who needs the banner
+* WP Consent API, WPML and Polylang support
+* Settings import from Complianz
+* Documented filters and actions for developers
 
 **What it does not do**
 
 * It is not legal advice
-* It does not replace a full privacy policy or lawyer review for your region
-
-Open **Consentaro → Guide** after activation for a non-technical walkthrough.
+* It does not write a privacy policy or replace a lawyer's review for your region
 
 == Installation ==
 
 1. Upload the `consentaro` folder to `/wp-content/plugins/`, or install the ZIP via **Plugins → Add New → Upload Plugin**.
 2. Activate **Consentaro** through the **Plugins** screen.
 3. Open **Consentaro** in the admin menu.
-4. Read the **Guide** tab, then set your options under **General** and **Design**.
-5. (Optional) Enter your GTM container ID, for example `GTM-XXXXXXX`.
-6. Test in a private/incognito window: Accept / Deny should hide the banner and remember the choice.
+4. Look at the preview, pick a style and press **Save and finish**.
+5. If **Home** says a service needs your answer, answer it.
+6. (Optional) Enter your Google Tag Manager ID under **Settings**, for example `GTM-XXXXXXX`.
 
 == Frequently Asked Questions ==
 
@@ -67,11 +71,11 @@ No. The banner and Consent Mode defaults work without GTM. Add a GTM ID when you
 
 = Why don’t I see the banner? =
 
-Try a private window (an earlier choice may be saved). Confirm the plugin is enabled. If “Geo-based banner” is on and you are outside the EU, the banner may stay hidden on purpose — turn Geo off temporarily to test.
+Most likely you are outside Europe: at first the banner is shown only to visitors from Europe, the UK and Switzerland. **Home** tells you so and has a link to see the page as they do. You can show it to everyone under **Settings**. If you made a choice before, use a private window.
 
 = How can visitors change their cookie choice later? =
 
-Add the shortcode [consentaro_settings] to a footer, menu or page. It shows a "Cookie settings" button (change the text with label="Manage cookies") that reopens the preferences dialog with the visitor's saved choice. Any element with data-consentaro-action="reopen" does the same once the shortcode is on the page. If a visitor switches a category off, the page reloads so scripts that already ran are not left running.
+New installs show a small "Cookie settings" button on every page once a visitor has chosen. Sites updated from 1.x can switch it on from **Home**. You can also add the shortcode [consentaro_settings] to a footer, menu or page. It shows a "Cookie settings" button (change the text with label="Manage cookies") that reopens the preferences dialog with the visitor's saved choice. Any element with data-consentaro-action="reopen" does the same once the shortcode is on the page. If a visitor switches a category off, the page reloads so scripts that already ran are not left running.
 
 = Will this slow my site down? =
 
@@ -87,19 +91,31 @@ Consent Mode v2 is how Google tags learn whether a visitor agreed to analytics a
 
 = What do url_passthrough and ads_data_redaction do? =
 
-Both are optional Google Consent Mode settings under Consentaro → General → Consent Mode, and both are off by default. **url_passthrough** lets Google keep ad-click information in page URLs while ad storage is denied, so conversions can still be measured without cookies. **ads_data_redaction** removes ad-click identifiers from requests sent to Google while ad storage is denied. Turning either on changes what is sent to Google, so check it fits your privacy policy.
+Both are optional Google Consent Mode settings under Consentaro → Settings → Consent Mode, and both are off by default. **url_passthrough** lets Google keep ad-click information in page URLs while ad storage is denied, so conversions can still be measured without cookies. **ads_data_redaction** removes ad-click identifiers from requests sent to Google while ad storage is denied. Turning either on changes what is sent to Google, so check it fits your privacy policy.
 
 = Can I allow tracking outside the EU? =
 
-Technically yes, but think carefully first. Under Consent Mode you can choose "Deny only in EU/EEA/UK/CH, allow elsewhere". This is a legal decision: some US states (for example California) and other regions also have consent rules, so ask a qualified professional which laws apply to your visitors. The option works only while the geo-based banner is on. If Consentaro can't tell where a visitor is, it keeps everything denied. Page caching: pages cached for one visitor can be served to others, so a page first requested from outside the EU may be served to an EU visitor, who then gets no banner. Google's region rule still keeps Google tags denied by default, but Consentaro's script blocking also does not apply on such a cached page, so other trackers (for example Meta Pixel) can run. Exclude pages from full-page caching or vary the cache by country (or leave this option off) if you need certainty.
+Technically yes, but think carefully first. Under Consent Mode you can choose "Deny only in EU/EEA/UK/CH, allow elsewhere". This is a legal decision: some US states (for example California) and other regions also have consent rules, so ask a qualified professional which laws apply to your visitors. The option works only while the geo-based banner is on. If Consentaro can't tell where a visitor is, it keeps everything denied.
 
 = How do I check Consent Mode is working? =
 
-Go to Consentaro → General → Consent Mode and press "Run check". Consentaro loads your home page from your own server (nothing is sent to a third party) and reports whether its default command is present, comes before any Google tag, is the only one on the page, and includes all four Consent Mode v2 signals. Some hosts block this kind of request; the result then says "unknown", and you can use View Source on your site and search for data-consentaro-consent instead.
+Go to Consentaro → Settings → Consent Mode and press "Run check". Consentaro loads your home page from your own server (nothing is sent to a third party) and reports whether its default command is present, comes before any Google tag, is the only one on the page, and includes all four Consent Mode v2 signals. Some hosts block this kind of request; the result then says "unknown", and you can use View Source on your site and search for data-consentaro-consent instead.
 
 = Does Consentaro work with the WP Consent API? =
 
-Yes. If the WP Consent API plugin is active, Consentaro passes the visitor's choice on to it, so other compatible plugins can respect it. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising options are allowed. Nothing changes if that plugin is not installed. If you use full-page caching, make sure your cache varies by the consentaro_state cookie, so one visitor's choice is never served to another.
+Yes. If the WP Consent API plugin is active, Consentaro passes the visitor's choice on to it, so other compatible plugins can respect it. Analytics maps to "statistics", personalization to "preferences", and "marketing" is allowed only when all three advertising options are allowed. Nothing changes if that plugin is not installed.
+
+= Does it work with page caching? =
+
+Yes. When Consentaro sees a page cache, it builds one page for everyone, with trackers waiting and the banner hidden. The visitor's browser then asks your server whether this visitor needs the banner. Tested with WP Super Cache and W3 Total Cache. If your pages are cached by something WordPress cannot see, such as a CDN that stores HTML, add `add_filter( 'consentaro_shared_pages', '__return_true' );` to your site. The cache is cleared when you save settings; clear a CDN yourself.
+
+= Does the scan find everything? =
+
+It reads up to six of your pages the way a first-time visitor gets them, from your own server. It finds scripts and embeds in those pages. It cannot see what a Google Tag Manager container adds later, or something that is only on another page. Scripts it does not know are listed so that you can say what they are for.
+
+= What happens to YouTube videos and maps? =
+
+Until the visitor allows them, they see a box with a button that loads the video or map. If you do not want that, set the service to "Needed for the site" under **Services**.
 
 = Is Consentaro free? =
 
@@ -111,7 +127,7 @@ Yes, optionally. The geo setting focuses the banner on EU/EEA-style visitors. If
 
 = Will script blocking break scripts I actually need? =
 
-It's built to be conservative: only scripts matching a known tracker signature (Google Analytics, Meta Pixel, TikTok Pixel, and similar) are held back, and only until the matching consent category is granted. Anything Consentaro doesn't recognize — including your theme, page builder, and WooCommerce scripts — is always left alone. You can also review every detected script under **Consentaro → Scripts** and set its category by hand.
+It's built to be conservative: only scripts matching a known tracker signature (Meta Pixel, TikTok Pixel, Klaviyo, and similar) are held back, and only until the matching consent category is granted. Anything Consentaro doesn't recognize — including your theme, page builder, and WooCommerce scripts — is left alone until you say otherwise. Under **Services** you can change what happens to each one.
 
 = Is this a complete GDPR solution by itself? =
 
@@ -119,19 +135,19 @@ Consentaro helps with Consent Mode and a clear visitor choice. Rules differ by c
 
 = Does Consentaro track individual visitors? =
 
-No. The Insights tab only stores anonymous daily aggregate counts (how many Accept / Deny / Customize decisions happened each day). No per-visitor data, IP addresses, cookie IDs, or timestamp-level records are ever stored.
+No. **Records** only stores anonymous daily aggregate counts (how many visitors accepted, rejected or chose some happened each day). No per-visitor data, IP addresses, cookie IDs, or timestamp-level records are ever stored.
 
 = Can Consentaro keep a record of individual consent decisions? =
 
-Yes, optionally — it is off by default. Turn on "Keep a log of consent decisions" under General and Consentaro stores, per decision: a timestamp, which categories were granted/denied, a random non-identifying token (so you can tell a returning browser changed its choice later, without knowing who they are), the consent policy version, and — only when geo detection is on — the visitor's country code. It never stores an IP address, user agent, or any other personal identifier. Records are exportable as CSV and are automatically pruned after the retention period you choose (1–24 months, default 12).
+Yes, optionally — it is off by default. Turn the consent log on under **Records** and Consentaro stores, per decision: a timestamp, which categories were granted/denied, a random non-identifying token (so you can tell a returning browser changed its choice later, without knowing who they are), the consent policy version, and — only when geo detection is on — the visitor's country code. It never stores an IP address, user agent, or any other personal identifier. Records are exportable as CSV and are automatically pruned after the retention period you choose (1–24 months, default 12).
 
 = Does Consentaro work with WPML or Polylang? =
 
-Yes. The banner text can be set per language from WPML's String Translation or Polylang's String Translation page. Every other UI label (Accept All, Deny All, Customize, and so on) already works through WordPress's standard translation system, which WPML and Polylang both respect automatically — no extra setup needed for those.
+Yes. The banner text can be set per language from WPML's String Translation or Polylang's String Translation page. Every other label already works through WordPress's standard translation system, which WPML and Polylang both respect automatically — no extra setup needed for those.
 
 = Can I import my settings from Complianz or CookieYes? =
 
-From Complianz, yes — on a best-effort basis. If Complianz is active, the Guide tab shows an Import card: Preview shows a before/after comparison, and nothing is changed until you click Apply. Only banner text, position, and colors are imported; it does not migrate your full Complianz configuration (cookie scanning, legal pages, categories, etc.), and you should review the result on the Design tab afterward. CookieYes is detected but not yet supported for import — its free version stores banner content in a format that cannot be reliably read, so you'll need to configure your banner manually in Consentaro. Either way, Consentaro never deactivates the other plugin for you — do that yourself once you've confirmed your banner looks right, so visitors don't see two banners at once.
+From Complianz, yes — on a best-effort basis. If Complianz is active, the Help page shows an Import card: Preview shows a before/after comparison, and nothing is changed until you click Apply. Only banner text, position, and colors are imported; it does not migrate your full Complianz configuration (cookie scanning, legal pages, categories, etc.), and you should review the result on the Banner page afterward. CookieYes is detected but not yet supported for import — its free version stores banner content in a format that cannot be reliably read, so you'll need to configure your banner manually in Consentaro. Either way, Consentaro never deactivates the other plugin for you — do that yourself once you've confirmed your banner looks right, so visitors don't see two banners at once.
 
 == Translations ==
 
@@ -147,13 +163,11 @@ Consentaro exposes a set of filters and actions for customizing its behavior (co
 
 == Screenshots ==
 
-1. Guide tab — plain-English overview and checklist
-2. General settings — enable, GTM ID, geo option
-3. Scripts tab — detected third-party scripts with category overrides
-4. Design settings — banner text, position, colors, live preview
-5. Design tab — live preview, theme presets, shape & layout controls
-6. Insights tab — anonymous daily consent-decision chart
-7. General settings — Consent Log toggle, retention period, and CSV export
+1. First screen: the banner on your own site, ready-made styles, and what was found
+2. Services: every tracker, video and map, and what happens to it
+3. The banner your visitors see
+4. Home: what needs your attention and how visitors answered
+5. The choices behind "Choose what to allow"
 
 == Credits ==
 
@@ -174,6 +188,20 @@ If geo-targeting is enabled in the plugin settings and the visitor's country can
 This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/docs/legal), [Privacy Policy](https://ip-api.com/docs/legal).
 
 == Changelog ==
+
+= 2.0.0 =
+* New: first screen after activation, with the banner on your own site, ready-made styles (one uses your theme's colors) and what a scan found
+* New: Home, with what needs your attention, visitors' answers over 14 days and one-click fixes
+* New: Services. Scan your site for trackers, videos and maps, and choose for each one whether it waits for consent
+* New: YouTube, Vimeo, Google Maps and social embeds wait for consent behind a click-to-load box
+* New: Klaviyo, HubSpot, Mailchimp and Omnisend scripts wait for consent
+* New: banner look with a heading, equal "Accept all" and "Reject all" buttons, simpler choices, a bottom-left position and a floating "Cookie settings" button. Updated sites keep their colors and position; switch the rest on from Home
+* New: a notice when you are browsing from a country where the banner is not shown, with a link to see it as visitors do
+* Fixed: behind a page cache, a page made for a visitor who needs no banner could be shown to visitors from Europe, without a banner and with trackers running. Pages are now safe to cache
+* Fixed: after a visitor accepts, held scripts start in the order the page had them
+* Fixed: the banner no longer takes keyboard focus when it does not cover the page
+* Changed: default button texts are now "Accept all", "Reject all" and "Choose what to allow". Texts you wrote yourself stay
+* Developers: new filters consentaro_services, consentaro_shared_pages, consentaro_scan_urls, consentaro_scan_quiet_hosts, consentaro_known_cookies and consentaro_pro_url
 
 = 1.9.2 =
 * Fixed: on phones, and in the bottom-right and modal layouts, the banner no longer shows a tall empty gap below its text.
@@ -270,6 +298,9 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 
 == Upgrade Notice ==
 
+= 2.0.0 =
+Important if you use a page cache: visitors from Europe could get a page without the banner. Also new: site scan, a simpler admin, and YouTube, Maps, Klaviyo and HubSpot now wait for consent. After updating, open Consentaro and look at Home.
+
 = 1.9.2 =
 Removes a tall empty gap in the banner on phones and in the bottom-right and modal layouts. Tested with WordPress 7.2.
 
@@ -280,7 +311,7 @@ Fixes "Deny All" being saved as granted when a filter changes the default consen
 Shares the visitor's consent choice with compatible plugins through the WP Consent API. Nothing changes if that plugin is not installed.
 
 = 1.8.0 =
-Adds optional Consent Mode settings (url_passthrough, ads_data_redaction, regional defaults, wait time) and a Consent Mode Check, fixes denied categories being un-blocked after a visitor's first page, and records policy version and country in the optional Consent Log. Consent Mode behaviour stays the same until you turn an option on.
+Adds optional Consent Mode settings and a Consent Mode Check, keeps denied categories blocked after a visitor's first page, and records policy version and country in the optional Consent Log.
 
 = 1.7.0 =
 Adds a "Cookie settings" link ([consentaro_settings]) so visitors can change their choice, an admin preview as an EU visitor, a setup checklist and editable banner labels. After updating, open Consentaro → Design once to review the banner text and labels.

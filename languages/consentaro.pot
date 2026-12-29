@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T14:31:31+00:00\n"
-"Project-Id-Version: Consentaro - Cookie Consent & Google Consent Mode for WooCommerce 1.9.2\n"
+"POT-Creation-Date: 2026-12-29T15:46:59+00:00\n"
+"Project-Id-Version: Consentaro - Cookie Consent & Google Consent Mode for WooCommerce 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/consentaro\n"
 "X-Domain: consentaro\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -43,11 +43,11 @@ msgstr ""
 msgid "Invalid privacy nonce."
 msgstr ""
 
-#: src/Admin/REST_Controller.php:528
+#: src/Admin/REST_Controller.php:546
 msgid "Provide action or consent map."
 msgstr ""
 
-#: src/Admin/REST_Controller.php:542
+#: src/Admin/REST_Controller.php:560
 msgid "Unknown consent action."
 msgstr ""
 
@@ -93,7 +93,7 @@ msgid "Reject all"
 msgstr ""
 
 #: src/Admin/Settings.php:380
-#: src/Frontend/Banner.php:441
+#: src/Frontend/Banner.php:444
 #: assets/src/admin/components/GuideTab.js:469
 msgid "Choose what to allow"
 msgstr ""
@@ -176,8 +176,8 @@ msgstr ""
 
 #. translators: %d: HTTP status code
 #: src/Consent/Diagnostics.php:191
-#: src/Scanner/Scanner.php:482
-#: src/Scanner/Scanner.php:492
+#: src/Scanner/Scanner.php:484
+#: src/Scanner/Scanner.php:494
 #, php-format
 msgid "HTTP status %d"
 msgstr ""
@@ -188,42 +188,42 @@ msgstr ""
 msgid "Could not load your home page from the server itself (%s). Some hosts and local setups block these loopback requests; this does not mean Consent Mode is broken. Use \"View source\" on your site and search for data-consentaro-consent."
 msgstr ""
 
-#: src/Frontend/Banner.php:75
-#: src/Frontend/Banner.php:157
+#: src/Frontend/Banner.php:76
+#: src/Frontend/Banner.php:158
 #: assets/src/admin/components/SitePreview.js:43
 msgid "Cookie settings"
 msgstr ""
 
-#: src/Frontend/Banner.php:365
+#: src/Frontend/Banner.php:366
 #: assets/src/admin/components/SitePreview.js:75
 msgid "Privacy Policy"
 msgstr ""
 
-#: src/Frontend/Banner.php:410
+#: src/Frontend/Banner.php:413
 msgid "Needed"
 msgstr ""
 
-#: src/Frontend/Banner.php:410
+#: src/Frontend/Banner.php:413
 msgid "Keeps the site working: login, cart and this choice."
 msgstr ""
 
-#: src/Frontend/Banner.php:411
+#: src/Frontend/Banner.php:414
 msgid "Shows us which pages people use."
 msgstr ""
 
-#: src/Frontend/Banner.php:412
+#: src/Frontend/Banner.php:415
 msgid "Lets us show ads that match what you looked at here."
 msgstr ""
 
-#: src/Frontend/Banner.php:413
+#: src/Frontend/Banner.php:416
 msgid "Remembers your preferences, maps and chat."
 msgstr ""
 
-#: src/Frontend/Banner.php:443
+#: src/Frontend/Banner.php:446
 msgid "Back"
 msgstr ""
 
-#: src/Frontend/Banner.php:444
+#: src/Frontend/Banner.php:447
 msgid "Save my choice"
 msgstr ""
 
@@ -284,7 +284,7 @@ msgstr ""
 msgid "Unclassified"
 msgstr ""
 
-#: src/Scanner/Scanner.php:371
+#: src/Scanner/Scanner.php:373
 msgid "Session"
 msgstr ""
 
