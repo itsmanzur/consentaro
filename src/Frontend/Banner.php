@@ -17,11 +17,17 @@ use Consentaro\Admin\Settings;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Integration\GeoLocation;
+use Consentaro\Integration\Services;
 
 /**
  * Outputs banner HTML when geo + consent rules match.
  */
 final class Banner {
+
+	/**
+	 * Allowed banner positions.
+	 */
+	public const POSITIONS = array( 'bottom-left', 'bottom-right', 'bottom', 'top', 'modal' );
 
 	/**
 	 * Container.
@@ -100,11 +106,17 @@ final class Banner {
 	}
 
 	/**
-	 * Print only the preferences modal when the banner is not shown (the visitor has already
-	 * decided) but a settings link is on the page.
+	 * Print the preferences modal when the banner is not shown (the visitor has already
+	 * decided) but a settings link or the floating button is on the page.
 	 */
 	public function renderPreferencesModal(): void {
-		if ( ! $this->preferencesRequested ) {
+		/** @var Settings $settings_svc */
+		$settings_svc = $this->container->get( 'settings' );
+		$settings     = $settings_svc->getSettings();
+		$banner       = is_array( $settings['banner'] ?? null ) ? $settings['banner'] : array();
+		$reopen       = self::showsReopenButton( $settings );
+
+		if ( ! $this->preferencesRequested && ! $reopen ) {
 			return;
 		}
 
@@ -114,13 +126,36 @@ final class Banner {
 			return; // render() already printed the banner and the modal.
 		}
 
-		/** @var Settings $settings_svc */
-		$settings_svc = $this->container->get( 'settings' );
-		$settings     = $settings_svc->getSettings();
-		$banner       = is_array( $settings['banner'] ?? null ) ? $settings['banner'] : array();
-
+		$style = $this->getCustomStyles( $banner );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built with escaping helpers.
-		echo $this->buildModalHtml( $this->getCustomStyles( $banner ) );
+		echo $this->buildModalHtml( $style, ! empty( $banner['equal_buttons'] ) ) . ( $reopen ? $this->buildReopenHtml( $style, $banner, false ) : '' );
+	}
+
+	/**
+	 * Whether the floating "Cookie settings" button belongs on this page: the
+	 * site switched it on and this visitor has already chosen.
+	 *
+	 * @param array<string, mixed> $settings Normalized settings.
+	 */
+	public static function showsReopenButton( array $settings ): bool {
+		return ! empty( $settings['enabled'] ) && ! empty( $settings['banner']['reopen_button'] ) && ConsentManager::hasCurrentDecision();
+	}
+
+	/**
+	 * Floating button that opens the preferences window again.
+	 *
+	 * @param string               $style  Inline CSS vars.
+	 * @param array<string, mixed> $banner Banner settings.
+	 * @param bool                 $hidden Hidden until the visitor has chosen.
+	 */
+	private function buildReopenHtml( string $style, array $banner, bool $hidden ): string {
+		return sprintf(
+			'<button type="button" id="consentaro-reopen" class="consentaro-reopen%1$s" style="%2$s" data-consentaro-action="reopen"%3$s>%4$s</button>',
+			'bottom-right' === ( $banner['position'] ?? '' ) ? ' consentaro-reopen--right' : '',
+			esc_attr( $style ),
+			$hidden ? ' hidden' : '',
+			esc_html__( 'Cookie settings', 'consentaro' )
+		);
 	}
 
 	/**
@@ -139,13 +174,13 @@ final class Banner {
 		$banner       = is_array( $settings['banner'] ?? null ) ? $settings['banner'] : array();
 
 		$position = sanitize_key( (string) ( $banner['position'] ?? 'bottom' ) );
-		if ( ! in_array( $position, array( 'bottom', 'top', 'bottom-right', 'modal' ), true ) ) {
+		if ( ! in_array( $position, self::POSITIONS, true ) ) {
 			$position = 'bottom';
 		}
 
 		$text = $this->translateBannerText( (string) ( $banner['text'] ?? '' ) );
 		if ( '' === $text ) {
-			$text = __( 'We use cookies to improve your experience and measure traffic.', 'consentaro' );
+			$text = Settings::defaultBannerText();
 		}
 
 		$labels = array(
@@ -155,7 +190,12 @@ final class Banner {
 		);
 
 		$style = $this->getCustomStyles( $banner );
-		$html  = $this->buildHtml( $position, $text, $style, $labels, $this->privacyUrl( $banner ) );
+		$title = $this->translateString( (string) ( $banner['title'] ?? '' ), '', 'Banner Title' );
+		$equal = ! empty( $banner['equal_buttons'] );
+		$html  = $this->buildHtml( $position, $title, $text, $style, $labels, $this->privacyUrl( $banner ), $equal );
+		if ( ! empty( $banner['reopen_button'] ) ) {
+			$html .= $this->buildReopenHtml( $style, $banner, true );
+		}
 
 		/**
 		 * Filter banner HTML before output.
@@ -301,12 +341,14 @@ final class Banner {
 	 * Build escaped markup.
 	 *
 	 * @param string $position Position slug.
+	 * @param string $title    Heading, or ''.
 	 * @param string $text     Banner copy.
 	 * @param string $style    Inline CSS vars.
 	 * @param array<string, string> $labels      Button labels (accept/deny/customize).
 	 * @param string                $privacy_url Privacy policy URL, or ''.
+	 * @param bool                  $equal       Give Accept and Reject the same look.
 	 */
-	private function buildHtml( string $position, string $text, string $style, array $labels, string $privacy_url = '' ): string {
+	private function buildHtml( string $position, string $title, string $text, string $style, array $labels, string $privacy_url, bool $equal ): string {
 		// A true modal (position=modal) covers the whole page and warrants
 		// role="dialog" + aria-modal. bottom/top/bottom-right are a persistent
 		// but non-blocking region — marking those aria-modal would wrongly
@@ -325,13 +367,16 @@ final class Banner {
 		}
 
 		return sprintf(
-			'<div id="consentaro-banner" class="consentaro-banner consentaro-banner--%1$s" style="%2$s" role="%3$s"%4$s aria-labelledby="consentaro-banner-text">' .
+			'<div id="consentaro-banner" class="consentaro-banner consentaro-banner--%1$s%9$s" style="%2$s" role="%3$s"%4$s aria-labelledby="consentaro-banner-text">' .
 				'<div class="consentaro-banner__panel">' .
-					'<p class="consentaro-banner__text" id="consentaro-banner-text">%5$s</p>' .
+					'<div class="consentaro-banner__body" id="consentaro-banner-text">' .
+						'<p class="consentaro-banner__title"%11$s>%10$s</p>' .
+						'<p class="consentaro-banner__text">%5$s</p>' .
+					'</div>' .
 					'<div class="consentaro-banner__buttons">' .
 						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--primary" data-consentaro-action="accept-all">%6$s</button>' .
-						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--ghost" data-consentaro-action="deny-all">%7$s</button>' .
-						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--ghost" data-consentaro-action="customize">%8$s</button>' .
+						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--reject" data-consentaro-action="deny-all">%7$s</button>' .
+						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--choose" data-consentaro-action="customize">%8$s</button>' .
 					'</div>' .
 				'</div>' .
 			'</div>',
@@ -342,50 +387,62 @@ final class Banner {
 			$text_html,
 			esc_html( $labels['accept'] ),
 			esc_html( $labels['deny'] ),
-			esc_html( $labels['customize'] )
-		) . $this->buildModalHtml( $style );
+			esc_html( $labels['customize'] ),
+			$equal ? ' consentaro-banner--equal' : '',
+			esc_html( $title ),
+			'' === $title ? ' hidden' : ''
+		) . $this->buildModalHtml( $style, $equal );
 	}
 
 	/**
-	 * The "Customize cookies" preferences modal. It sits outside #consentaro-banner, so it
-	 * needs the same color variables on its own element.
+	 * The preferences window. It sits outside #consentaro-banner, so it needs
+	 * the same color variables on its own element.
+	 *
+	 * Consent Mode's three advertising signals are one question to a visitor,
+	 * so they share one box; the script reads every type named on it.
 	 *
 	 * @param string $style Inline CSS vars.
+	 * @param bool   $equal Give Accept and Reject the same look.
 	 */
-	private function buildModalHtml( string $style ): string {
-		$categories = array(
-			'analytics_storage'       => __( 'Analytics', 'consentaro' ),
-			'ad_storage'              => __( 'Advertising', 'consentaro' ),
-			'ad_user_data'            => __( 'Ad user data', 'consentaro' ),
-			'ad_personalization'      => __( 'Ad personalization', 'consentaro' ),
-			'personalization_storage' => __( 'Personalization', 'consentaro' ),
+	private function buildModalHtml( string $style, bool $equal ): string {
+		$names = Services::categoryLabels();
+		$rows  = array(
+			array( 'needed', '', __( 'Needed', 'consentaro' ), __( 'Keeps the site working: login, cart and this choice.', 'consentaro' ) ),
+			array( 'statistics', 'analytics_storage', $names['analytics'], __( 'Shows us which pages people use.', 'consentaro' ) ),
+			array( 'marketing', 'ad_storage ad_user_data ad_personalization', $names['marketing'], __( 'Lets us show ads that match what you looked at here.', 'consentaro' ) ),
+			array( 'personal', 'personalization_storage', $names['personalization'], __( 'Remembers your preferences, maps and chat.', 'consentaro' ) ),
 		);
 
 		$items = '';
-		foreach ( $categories as $type => $label ) {
+		foreach ( $rows as list( $id, $types, $label, $note ) ) {
 			$items .= sprintf(
-				'<li><label for="consentaro-%1$s">%2$s</label><input id="consentaro-%1$s" type="checkbox" data-consentaro-type="%1$s" /></li>',
-				esc_attr( $type ),
-				esc_html( $label )
+				'<li><label class="consentaro-banner__option" for="consentaro-opt-%1$s"><strong>%2$s</strong><span>%3$s</span></label>%4$s</li>',
+				esc_attr( $id ),
+				esc_html( $label ),
+				esc_html( $note ),
+				'' === $types
+					? sprintf( '<input id="consentaro-opt-%1$s" type="checkbox" checked disabled />', esc_attr( $id ) )
+					: sprintf( '<input id="consentaro-opt-%1$s" type="checkbox" data-consentaro-type="%2$s" />', esc_attr( $id ), esc_attr( $types ) )
 			);
 		}
 
 		return sprintf(
-			'<div id="consentaro-banner-modal" class="consentaro-banner__modal" style="%1$s" role="dialog" aria-modal="true" aria-labelledby="consentaro-banner-modal-title">' .
+			'<div id="consentaro-banner-modal" class="consentaro-banner__modal%6$s" style="%1$s" role="dialog" aria-modal="true" aria-labelledby="consentaro-banner-modal-title">' .
 				'<div class="consentaro-banner__modal-card">' .
 					'<h2 id="consentaro-banner-modal-title">%2$s</h2>' .
 					'<ul class="consentaro-banner__list">%3$s</ul>' .
 					'<div class="consentaro-banner__modal-actions">' .
-						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--ghost" data-consentaro-close>%4$s</button>' .
 						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--primary" data-consentaro-save-custom>%5$s</button>' .
+						'<button type="button" class="consentaro-banner__btn consentaro-banner__btn--back" data-consentaro-close>%4$s</button>' .
 					'</div>' .
 				'</div>' .
 			'</div>',
 			esc_attr( $style ),
-			esc_html__( 'Customize cookies', 'consentaro' ),
+			esc_html__( 'Choose what to allow', 'consentaro' ),
 			$items,
-			esc_html__( 'Cancel', 'consentaro' ),
-			esc_html__( 'Save preferences', 'consentaro' )
+			esc_html__( 'Back', 'consentaro' ),
+			esc_html__( 'Save my choice', 'consentaro' ),
+			$equal ? ' consentaro-banner--equal' : ''
 		);
 	}
 }

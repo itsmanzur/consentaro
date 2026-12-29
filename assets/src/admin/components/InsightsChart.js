@@ -1,22 +1,13 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { SERIES, formatDate } from './answers';
 
-const COLORS = {
-	accepted: '#0E7C66',
-	denied: '#d9776f',
-	customized: '#F5B942',
-};
-
-const SEGMENT_KEYS = [ 'accepted', 'denied', 'customized' ];
+const SEGMENT_KEYS = SERIES.map( ( s ) => s.key );
+const COLORS = Object.fromEntries( SERIES.map( ( s ) => [ s.key, s.color ] ) );
 
 const CHART_WIDTH = 760;
 const CHART_HEIGHT = 200;
 const MARGIN = { top: 10, right: 8, bottom: 24, left: 8 };
-
-const formatDate = ( iso ) => {
-	const d = new Date( iso + 'T00:00:00' );
-	return d.toLocaleDateString( undefined, { month: 'short', day: 'numeric' } );
-};
 
 const InsightsChart = ( { days } ) => {
 	const [ hoverIndex, setHoverIndex ] = useState( null );
@@ -57,7 +48,7 @@ const InsightsChart = ( { days } ) => {
 							aria-label={ sprintf(
 								/* translators: 1: date 2: accepted 3: denied 4: customized */
 								__(
-									'%1$s: accepted %2$d, denied %3$d, customized %4$d',
+									'%1$s: accepted %2$d, rejected %3$d, chose some %4$d',
 									'consentaro'
 								),
 								formatDate( day.date ),
@@ -152,7 +143,7 @@ const InsightsChart = ( { days } ) => {
 						{ sprintf(
 							/* translators: 1: accepted count 2: denied count 3: customized count */
 							__(
-								'Accepted %1$d · Denied %2$d · Customized %3$d',
+								'Accepted %1$d · Rejected %2$d · Chose some %3$d',
 								'consentaro'
 							),
 							hovered.accepted,
@@ -163,27 +154,15 @@ const InsightsChart = ( { days } ) => {
 				</div>
 			) }
 			<div className="consentaro-insights__legend">
-				<span className="consentaro-insights__legend-item">
-					<span
-						className="consentaro-insights__legend-dot"
-						style={ { background: COLORS.accepted } }
-					/>
-					{ __( 'Accepted', 'consentaro' ) }
-				</span>
-				<span className="consentaro-insights__legend-item">
-					<span
-						className="consentaro-insights__legend-dot"
-						style={ { background: COLORS.denied } }
-					/>
-					{ __( 'Denied', 'consentaro' ) }
-				</span>
-				<span className="consentaro-insights__legend-item">
-					<span
-						className="consentaro-insights__legend-dot"
-						style={ { background: COLORS.customized } }
-					/>
-					{ __( 'Customized', 'consentaro' ) }
-				</span>
+				{ SERIES.map( ( item ) => (
+					<span className="consentaro-insights__legend-item" key={ item.key }>
+						<span
+							className="consentaro-insights__legend-dot"
+							style={ { background: item.color } }
+						/>
+						{ item.label }
+					</span>
+				) ) }
 			</div>
 		</div>
 	);

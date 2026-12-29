@@ -21,6 +21,8 @@ $consentaro_options = array(
 	'consentaro_consent_log_db_version',
 	'consentaro_installed_at',
 	'consentaro_review_notice',
+	'consentaro_detected_scripts',
+	'consentaro_scan',
 );
 
 foreach ( $consentaro_options as $consentaro_option ) {
@@ -28,6 +30,7 @@ foreach ( $consentaro_options as $consentaro_option ) {
 }
 
 delete_transient( 'consentaro_activation_redirect' );
+delete_transient( 'consentaro_scan_token' );
 
 $consentaro_cron_timestamp = wp_next_scheduled( 'consentaro_prune_consent_log' );
 if ( $consentaro_cron_timestamp ) {

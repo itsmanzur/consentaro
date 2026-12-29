@@ -1,35 +1,16 @@
-import { TabPanel, Spinner, Button } from '@wordpress/components';
+import { Spinner, Button } from '@wordpress/components';
 import { useState, useEffect, useCallback, useMemo } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
-import Header from './components/Header';
+import { __, sprintf } from '@wordpress/i18n';
+import Header, { PAGE_IDS } from './components/Header';
 import Notice from './components/Notice';
+import WelcomePage from './components/WelcomePage';
+import HomePage from './components/HomePage';
+import ServicesPage from './components/ServicesPage';
+import RecordsPage from './components/RecordsPage';
 import GeneralTab from './components/GeneralTab';
-import ScriptsTab from './components/ScriptsTab';
 import DesignTab from './components/DesignTab';
 import GuideTab from './components/GuideTab';
-import InsightsTab from './components/InsightsTab';
-
-const DEFAULT_BANNER = {
-	position: 'bottom',
-	text: '',
-	bg: '#ffffff',
-	text_color: '#1a1a1a',
-	btn_primary_bg: '#0E7C66',
-	btn_primary_text: '#ffffff',
-	btn_secondary_bg: '#f0f0f1',
-	btn_secondary_text: '#1a1a1a',
-	border_radius: 8,
-	btn_border_radius: 4,
-	btn_layout: 'inline',
-	btn_align: 'left',
-	font_size: 13,
-	privacy_page_id: 0,
-	privacy_url: '',
-	label_accept: '',
-	label_deny: '',
-	label_customize: '',
-};
 
 // Server-derived / transient keys that are never part of the editable form.
 const stripTransient = ( data ) => {
@@ -39,16 +20,23 @@ const stripTransient = ( data ) => {
 
 const admin = window.consentaroAdmin || {};
 
+const pageFromHash = () => {
+	const id = window.location.hash.replace( '#', '' );
+	return PAGE_IDS.includes( id ) ? id : 'home';
+};
+
 const App = () => {
 	// Last-saved settings (used for the status badge / dirty comparison).
 	const [ settings, setSettings ] = useState( null );
-	// Working draft the General/Design/Scripts tabs edit.
+	// Working draft the pages edit.
 	const [ form, setForm ] = useState( null );
-	// Server-computed setup checklist state.
-	const [ setup, setSetup ] = useState( null );
+	// Last scan, services found and the checks on Home.
+	const [ status, setStatus ] = useState( null );
+	const [ scanning, setScanning ] = useState( false );
+	const [ scanError, setScanError ] = useState( '' );
 	const [ saving, setSaving ] = useState( false );
 	const [ notice, setNotice ] = useState( null );
-	const [ tab, setTab ] = useState( 'guide' );
+	const [ page, setPage ] = useState( pageFromHash );
 
 	useEffect( () => {
 		apiFetch( { path: '/consentaro/v1/settings' } )
@@ -56,11 +44,6 @@ const App = () => {
 				const clean = stripTransient( data );
 				setSettings( clean );
 				setForm( clean );
-				setSetup( data.setup || null );
-				// Land on Guide until setup has been completed once.
-				if ( clean.setup_complete ) {
-					setTab( 'general' );
-				}
 			} )
 			.catch( () => {
 				setNotice( {
@@ -68,6 +51,56 @@ const App = () => {
 					message: __( 'Failed to load settings.', 'consentaro' ),
 				} );
 			} );
+	}, [] );
+
+	useEffect( () => {
+		const onHash = () => {
+			setPage( pageFromHash() );
+			window.scrollTo( 0, 0 );
+		};
+		window.addEventListener( 'hashchange', onHash );
+		return () => window.removeEventListener( 'hashchange', onHash );
+	}, [] );
+
+	const loadStatus = useCallback(
+		() =>
+			apiFetch( { path: '/consentaro/v1/status' } )
+				.then( setStatus )
+				.catch( () => {
+					setNotice( {
+						status: 'error',
+						message: __( 'Could not load the state of your site. Reload the page to try again.', 'consentaro' ),
+					} );
+				} ),
+		[]
+	);
+
+	// Everything on Home and Services follows from the saved settings.
+	useEffect( () => {
+		if ( settings ) {
+			loadStatus();
+		}
+	}, [ settings, loadStatus ] );
+
+	const scan = useCallback( async () => {
+		setScanning( true );
+		setScanError( '' );
+		try {
+			setStatus( await apiFetch( { path: '/consentaro/v1/scan', method: 'POST' } ) );
+		} catch ( e ) {
+			setScanError(
+				sprintf(
+					/* translators: %s: technical reason */
+					__(
+						'Your server could not open your own pages (%s). Some hosts block that. Your banner is not affected, and services still show up here as visitors browse.',
+						'consentaro'
+					),
+					e?.message || '?'
+				)
+			);
+		} finally {
+			setScanning( false );
+		}
 	}, [] );
 
 	const isDirty = useMemo(
@@ -99,21 +132,10 @@ const App = () => {
 		} ) );
 	}, [] );
 
+	// Reset is about look & feel: words and the privacy link stay.
 	const resetBanner = useCallback( () => {
-		const d = admin.defaults || {};
-		setForm( ( prev ) => ( {
-			...prev,
-			banner: {
-				...DEFAULT_BANNER,
-				text: d.text || prev.banner.text,
-				label_accept: d.label_accept || '',
-				label_deny: d.label_deny || '',
-				label_customize: d.label_customize || '',
-				// Reset is about look & feel — keep the privacy link.
-				privacy_page_id: prev.banner.privacy_page_id,
-				privacy_url: prev.banner.privacy_url,
-			},
-		} ) );
+		const { title, ...look } = admin.freshBanner || {}; // eslint-disable-line no-unused-vars
+		setForm( ( prev ) => ( { ...prev, banner: { ...prev.banner, ...look } } ) );
 	}, [] );
 
 	const discard = useCallback( () => {
@@ -121,20 +143,19 @@ const App = () => {
 		setNotice( null );
 	}, [ settings ] );
 
-	const save = useCallback( async () => {
+	const save = useCallback( async ( extra = {} ) => {
 		setSaving( true );
 		setNotice( null );
 		try {
 			const response = await apiFetch( {
 				path: '/consentaro/v1/settings',
 				method: 'POST',
-				data: form,
+				data: { ...form, ...extra },
 			} );
 			const { rejected } = response;
 			const updated = stripTransient( response );
 			setSettings( updated );
 			setForm( updated );
-			setSetup( response.setup || null );
 			if ( rejected && rejected.length ) {
 				setNotice( {
 					status: 'warning',
@@ -160,27 +181,29 @@ const App = () => {
 		}
 	}, [ form ] );
 
-	// Persists one or two checklist flags immediately WITHOUT touching the
-	// unsaved edits in the form: only the returned flag keys are merged into
-	// both snapshots.
-	const saveFlags = useCallback( async ( flags ) => {
+	// Saves one small change at once WITHOUT touching unsaved edits in the
+	// form: only the keys in the patch are merged into both snapshots.
+	const saveNow = useCallback( async ( patch ) => {
 		try {
 			const response = await apiFetch( {
 				path: '/consentaro/v1/settings',
 				method: 'POST',
-				data: flags,
+				data: patch,
 			} );
-			const merged = {};
-			[ ...Object.keys( flags ), 'setup_complete' ].forEach( ( key ) => {
-				merged[ key ] = response[ key ];
-			} );
-			setSettings( ( prev ) => ( { ...prev, ...merged } ) );
-			setForm( ( prev ) => ( { ...prev, ...merged } ) );
-			setSetup( response.setup || null );
+			const merge = ( prev ) => {
+				const next = { ...prev };
+				Object.keys( patch ).forEach( ( key ) => {
+					next[ key ] =
+						key === 'banner' ? { ...prev.banner, ...patch.banner } : response[ key ];
+				} );
+				return next;
+			};
+			setSettings( merge );
+			setForm( merge );
 		} catch ( e ) {
 			setNotice( {
 				status: 'error',
-				message: __( 'Could not update setup progress.', 'consentaro' ),
+				message: __( 'Could not save that change. Please try again.', 'consentaro' ),
 			} );
 		}
 	}, [] );
@@ -189,100 +212,84 @@ const App = () => {
 		const clean = stripTransient( updated );
 		setSettings( clean );
 		setForm( clean );
-		apiFetch( { path: '/consentaro/v1/settings' } )
-			.then( ( data ) => setSetup( data.setup || null ) )
-			.catch( () => {} );
 	}, [] );
 
 	if ( ! form ) {
 		return (
 			<div className="consentaro-admin consentaro-admin--loading">
-				<Spinner />
-				<p>{ __( 'Loading settings…', 'consentaro' ) }</p>
+				{ notice ? <p role="alert">{ notice.message }</p> : <Spinner /> }
 			</div>
 		);
 	}
 
-	const showSaveBar = isDirty || [ 'general', 'scripts', 'design' ].includes( tab );
+	const welcome = ! settings.welcome_done;
+	const showSaveBar = ! welcome && isDirty;
+	const site = { settings, status, scanning, scanError, onScan: scan, onFix: saveNow };
+
+	const pages = {
+		home: () => <HomePage { ...site } />,
+		services: () => <ServicesPage { ...site } form={ form } onChange={ updateField } />,
+		banner: () => (
+			<>
+				<h1>{ __( 'Banner', 'consentaro' ) }</h1>
+				<DesignTab
+					form={ form }
+					onChange={ updateBanner }
+					onReset={ resetBanner }
+					saving={ saving }
+				/>
+			</>
+		),
+		records: () => <RecordsPage form={ form } onChange={ updateField } />,
+		settings: () => (
+			<>
+				<h1>{ __( 'Settings', 'consentaro' ) }</h1>
+				<GeneralTab form={ form } onChange={ updateField } />
+			</>
+		),
+		help: () => (
+			<GuideTab
+				settings={ settings }
+				onGoToTab={ ( id ) => {
+					window.location.hash = id;
+				} }
+				onImported={ handleImported }
+			/>
+		),
+	};
 
 	return (
-		<div
-			className={ `consentaro-admin ${
-				tab === 'guide' ? 'consentaro-admin--guide' : ''
-			} ${ tab === 'design' ? 'consentaro-admin--wide' : '' } ${
-				showSaveBar ? 'has-save-bar' : ''
-			}` }
-		>
+		<div className={ `consentaro-admin ${ showSaveBar ? 'has-save-bar' : '' }` }>
 			<Header
-				enabled={ !! settings?.enabled }
-				setup={ setup }
-				onHelp={ () => setTab( 'guide' ) }
+				enabled={ !! settings.enabled }
+				page={ page }
+				welcome={ welcome }
+				onSkip={ () => saveNow( { welcome_done: true } ) }
 			/>
-			{ notice && (
-				<div className="consentaro-admin__notice">
-					<Notice status={ notice.status } onRemove={ () => setNotice( null ) }>
-						{ notice.message }
-					</Notice>
-				</div>
-			) }
-			<TabPanel
-				className="consentaro-admin__tabs"
-				activeClass="is-active"
-				initialTabName={ tab }
-				key={ tab }
-				onSelect={ setTab }
-				tabs={ [
-					{ name: 'guide', title: __( 'Guide', 'consentaro' ) },
-					{ name: 'general', title: __( 'General', 'consentaro' ) },
-					{ name: 'scripts', title: __( 'Scripts', 'consentaro' ) },
-					{ name: 'design', title: __( 'Design', 'consentaro' ) },
-					{ name: 'insights', title: __( 'Insights', 'consentaro' ) },
-				] }
-			>
-				{ ( t ) => {
-					if ( t.name === 'guide' ) {
-						return (
-							<GuideTab
-								settings={ settings }
-								setup={ setup }
-								homeUrl={ admin.homeUrl }
-								onGoToTab={ ( name ) => setTab( name ) }
-								onImported={ handleImported }
-								onSkipGtm={ () => saveFlags( { gtm_skipped: true } ) }
-								onConfirmText={ () => saveFlags( { banner_confirmed: true } ) }
-								onMarkTested={ () => saveFlags( { setup_tested: true } ) }
-							/>
-						);
-					}
-					if ( t.name === 'general' ) {
-						return (
-							<GeneralTab
-								form={ form }
-								setup={ setup }
-								onChange={ updateField }
-								onGoToTab={ ( name ) => setTab( name ) }
-								onSkipGtm={ () => saveFlags( { gtm_skipped: true } ) }
-								onConfirmText={ () => saveFlags( { banner_confirmed: true } ) }
-								onMarkTested={ () => saveFlags( { setup_tested: true } ) }
-							/>
-						);
-					}
-					if ( t.name === 'scripts' ) {
-						return <ScriptsTab form={ form } onChange={ updateField } />;
-					}
-					if ( t.name === 'design' ) {
-						return (
-							<DesignTab
-								form={ form }
-								onChange={ updateBanner }
-								onReset={ resetBanner }
-								saving={ saving }
-							/>
-						);
-					}
-					return <InsightsTab />;
-				} }
-			</TabPanel>
+			<main className="consentaro-main">
+				{ notice && (
+					<div className="consentaro-admin__notice">
+						<Notice status={ notice.status } onRemove={ () => setNotice( null ) }>
+							{ notice.message }
+						</Notice>
+					</div>
+				) }
+				{ welcome ? (
+					<WelcomePage
+						form={ form }
+						status={ status }
+						scanning={ scanning }
+						scanError={ scanError }
+						saving={ saving }
+						onScan={ scan }
+						onChange={ updateField }
+						onChangeBanner={ updateBanner }
+						onFinish={ () => save( { welcome_done: true } ) }
+					/>
+				) : (
+					pages[ page ]()
+				) }
+			</main>
 
 			{ showSaveBar && (
 				<div
@@ -308,7 +315,7 @@ const App = () => {
 						) }
 						<Button
 							variant="primary"
-							onClick={ save }
+							onClick={ () => save() }
 							disabled={ saving || ! isDirty }
 							__next40pxDefaultSize
 						>

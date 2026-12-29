@@ -51,7 +51,9 @@ final class Assets {
 	public function enqueueFrontend(): void {
 		/** @var GeoLocation $geo */
 		$geo = $this->container->get( 'geo_location' );
-		if ( ! $geo->shouldShowBanner() ) {
+		/** @var Settings $settings_svc */
+		$settings_svc = $this->container->get( 'settings' );
+		if ( ! $geo->shouldShowBanner() && ! Banner::showsReopenButton( $settings_svc->getSettings() ) ) {
 			return;
 		}
 

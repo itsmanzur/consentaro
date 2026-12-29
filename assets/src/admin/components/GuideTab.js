@@ -2,19 +2,17 @@ import { useState, useEffect, useCallback } from '@wordpress/element';
 import { Button, Spinner, Notice as WPNotice } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
-import SetupChecklist from './SetupChecklist';
 
 const SECTIONS = [
-	{ id: 'intro', label: 'What is Consentaro?' },
-	{ id: 'import', label: 'Switching plugins?' },
-	{ id: 'start', label: 'Quick start' },
-	{ id: 'general', label: 'General settings' },
-	{ id: 'design', label: 'Banner design' },
-	{ id: 'banner', label: 'How the banner works' },
-	{ id: 'gtm', label: 'Google Tag Manager' },
-	{ id: 'geo', label: 'Location (EU banner)' },
-	{ id: 'woo', label: 'WooCommerce' },
-	{ id: 'faq', label: 'FAQ' },
+	{ id: 'intro', label: __( 'What is Consentaro?', 'consentaro' ) },
+	{ id: 'import', label: __( 'Switching plugins?', 'consentaro' ) },
+	{ id: 'general', label: __( 'General settings', 'consentaro' ) },
+	{ id: 'design', label: __( 'Banner design', 'consentaro' ) },
+	{ id: 'banner', label: __( 'How the banner works', 'consentaro' ) },
+	{ id: 'gtm', label: __( 'Google Tag Manager', 'consentaro' ) },
+	{ id: 'geo', label: __( 'Location (EU banner)', 'consentaro' ) },
+	{ id: 'woo', label: __( 'WooCommerce', 'consentaro' ) },
+	{ id: 'faq', label: __( 'FAQ', 'consentaro' ) },
 ];
 
 const BANNER_FIELD_LABELS = {
@@ -199,7 +197,7 @@ const ImportCard = ( { source, currentBanner, onImported } ) => {
 			{ applied && (
 				<WPNotice status="success" isDismissible={ false }>
 					{ sprintf(
-						__( 'Imported from %s. Review the Design tab to confirm it looks right.', 'consentaro' ),
+						__( 'Imported from %s. Open the Banner page to confirm it looks right.', 'consentaro' ),
 						source.name
 					) }
 				</WPNotice>
@@ -283,16 +281,7 @@ const ModuleCard = ( { mark, title, children, defaultOpen = false } ) => {
 	);
 };
 
-const GuideTab = ( {
-	settings,
-	setup,
-	homeUrl,
-	onGoToTab,
-	onImported,
-	onSkipGtm,
-	onConfirmText,
-	onMarkTested,
-} ) => {
+const GuideTab = ( { settings, onGoToTab, onImported } ) => {
 	const [ active, setActive ] = useState( 'intro' );
 
 	const scrollTo = ( id ) => {
@@ -325,7 +314,7 @@ const GuideTab = ( {
 			<div className="consentaro-guide__content">
 				<section id="consentaro-guide-intro" className="consentaro-guide__section">
 					<div className="consentaro-guide__hero">
-						<span className="consentaro-guide__badge">{ __( 'Start here', 'consentaro' ) }</span>
+						<span className="consentaro-guide__badge">{ __( 'Help', 'consentaro' ) }</span>
 						<h2>{ __( 'What is Consentaro?', 'consentaro' ) }</h2>
 						<p className="consentaro-guide__lead">
 							{ __(
@@ -347,7 +336,7 @@ const GuideTab = ( {
 							</li>
 							<li>
 								{ __(
-									'They tap Accept, Deny, or Customize.',
+									'They accept, reject, or choose what to allow.',
 									'consentaro'
 								) }
 							</li>
@@ -374,42 +363,6 @@ const GuideTab = ( {
 				</section>
 
 				<ImportSection onImported={ onImported } currentBanner={ settings?.banner } />
-
-				<section id="consentaro-guide-start" className="consentaro-guide__section">
-					<h2>{ __( 'Quick start checklist', 'consentaro' ) }</h2>
-					<p>
-						{ __(
-							'This checklist is based on your saved settings, so it always matches what is actually set up.',
-							'consentaro'
-						) }
-					</p>
-
-					<SetupChecklist
-						setup={ setup }
-						homeUrl={ homeUrl }
-						onGoToTab={ onGoToTab }
-						onSkipGtm={ onSkipGtm }
-						onConfirmText={ onConfirmText }
-						onMarkTested={ onMarkTested }
-					/>
-
-					<div className="consentaro-guide__actions">
-						<Button
-							variant="primary"
-							onClick={ () => onGoToTab( 'general' ) }
-							__next40pxDefaultSize
-						>
-							{ __( 'Open General settings', 'consentaro' ) }
-						</Button>
-						<Button
-							variant="secondary"
-							onClick={ () => onGoToTab( 'design' ) }
-							__next40pxDefaultSize
-						>
-							{ __( 'Open Design', 'consentaro' ) }
-						</Button>
-					</div>
-				</section>
 
 				<section id="consentaro-guide-general" className="consentaro-guide__section">
 					<h2>{ __( 'Module guides', 'consentaro' ) }</h2>
@@ -443,16 +396,16 @@ const GuideTab = ( {
 								) }
 							</li>
 							<li>
-								<strong>{ __( 'Geo-based banner', 'consentaro' ) }</strong>
+								<strong>{ __( 'Show the banner only in Europe', 'consentaro' ) }</strong>
 								{ ' — ' }
 								{ __(
-									'When ON, the banner focuses on visitors who need a consent choice (such as the EU). When OFF, more visitors may see the banner. The “Detected” badge shows what the plugin thinks about your current location while you are logged into admin.',
+									'When on, visitors from the EU/EEA, the UK and Switzerland see the banner. When off, everyone does. The line below the switch says what the plugin thinks about your own location.',
 									'consentaro'
 								) }
 							</li>
 						</ul>
-						<Button variant="link" onClick={ () => onGoToTab( 'general' ) }>
-							{ __( 'Edit General →', 'consentaro' ) }
+						<Button variant="link" onClick={ () => onGoToTab( 'settings' ) }>
+							{ __( 'Open Settings →', 'consentaro' ) }
 						</Button>
 					</ModuleCard>
 
@@ -461,7 +414,7 @@ const GuideTab = ( {
 							<ul className="consentaro-guide__bullets">
 								<li>
 									{ __(
-										'Pick where the message appears: bottom bar, top bar, corner, or center.',
+										'Pick where the message appears: a card in a corner, a bar, or the middle of the screen.',
 										'consentaro'
 									) }
 								</li>
@@ -484,8 +437,8 @@ const GuideTab = ( {
 									) }
 								</li>
 							</ul>
-							<Button variant="link" onClick={ () => onGoToTab( 'design' ) }>
-								{ __( 'Edit Design →', 'consentaro' ) }
+							<Button variant="link" onClick={ () => onGoToTab( 'banner' ) }>
+								{ __( 'Open Banner →', 'consentaro' ) }
 							</Button>
 						</ModuleCard>
 					</div>
@@ -497,7 +450,7 @@ const GuideTab = ( {
 						>
 							<ul className="consentaro-guide__bullets">
 								<li>
-									<strong>{ __( 'Accept All', 'consentaro' ) }</strong>
+									<strong>{ __( 'Accept all', 'consentaro' ) }</strong>
 									{ ' — ' }
 									{ __(
 										'Visitor allows analytics and ads-related storage.',
@@ -505,7 +458,7 @@ const GuideTab = ( {
 									) }
 								</li>
 								<li>
-									<strong>{ __( 'Deny All', 'consentaro' ) }</strong>
+									<strong>{ __( 'Reject all', 'consentaro' ) }</strong>
 									{ ' — ' }
 									{ __(
 										'Visitor refuses optional tracking. Essential site functions still work.',
@@ -513,7 +466,7 @@ const GuideTab = ( {
 									) }
 								</li>
 								<li>
-									<strong>{ __( 'Customize', 'consentaro' ) }</strong>
+									<strong>{ __( 'Choose what to allow', 'consentaro' ) }</strong>
 									{ ' — ' }
 									{ __(
 										'Visitor picks categories one by one, then saves.',
@@ -635,7 +588,7 @@ const GuideTab = ( {
 					>
 						<p>
 							{ __(
-								'Try a private/incognito window (old choices may be saved). Confirm Consentaro is enabled. If Geo is on and you are outside the EU, the banner may stay hidden on purpose — turn Geo off temporarily to test.',
+								'Try a private/incognito window (old choices may be saved). Confirm Consentaro is enabled. If the banner is limited to Europe and you are somewhere else, it stays hidden for you on purpose. Use “Open full size” on the Banner page to see it.',
 								'consentaro'
 							) }
 						</p>
@@ -665,30 +618,6 @@ const GuideTab = ( {
 							) }
 						</p>
 					</ModuleCard>
-
-					<div className="consentaro-guide__footer-cta">
-						<div>
-							<strong>
-								{ __(
-									'You are ready when the checklist feels complete.',
-									'consentaro'
-								) }
-							</strong>
-							<p>
-								{ __(
-									'Save your settings, test once as a visitor, and you are good to go.',
-									'consentaro'
-								) }
-							</p>
-						</div>
-						<Button
-							variant="primary"
-							onClick={ () => scrollTo( 'start' ) }
-							__next40pxDefaultSize
-						>
-							{ __( 'Back to checklist', 'consentaro' ) }
-						</Button>
-					</div>
 				</section>
 			</div>
 		</div>

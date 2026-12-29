@@ -129,16 +129,31 @@
 	}
 
 	var openedStates = {};
+	var reopenBtn = document.getElementById('consentaro-reopen');
+
+	// A choice exists now, so the way back to it appears.
+	['consentaro:decided', 'consentaro:updated'].forEach(function (name) {
+		document.addEventListener(name, function () {
+			if (reopenBtn) reopenBtn.hidden = false;
+		});
+	});
 
 	function boxes() {
 		return modal ? modal.querySelectorAll('[data-consentaro-type]') : [];
+	}
+
+	// One box can stand for several Consent Mode types (marketing covers three).
+	function typesOf(box) {
+		return box.getAttribute('data-consentaro-type').split(' ');
 	}
 
 	// Tick the boxes to match a { type: 'granted' | 'denied' } map.
 	function applyStates(consent) {
 		var list = boxes();
 		for (var i = 0; i < list.length; i++) {
-			list[i].checked = consent[list[i].getAttribute('data-consentaro-type')] === 'granted';
+			list[i].checked = typesOf(list[i]).every(function (type) {
+				return consent[type] === 'granted';
+			});
 		}
 	}
 
@@ -162,14 +177,8 @@
 				return r.json();
 			})
 			.then(function (d) {
-				applyStates((d && d.consent) || {});
-				openedStates = {};
-				var list = boxes();
-				for (var i = 0; i < list.length; i++) {
-					openedStates[list[i].getAttribute('data-consentaro-type')] = list[i].checked
-						? 'granted'
-						: 'denied';
-				}
+				openedStates = (d && d.consent) || {};
+				applyStates(openedStates);
 			})
 			.catch(function () {})
 			.then(function () {
@@ -217,11 +226,12 @@
 				return;
 			}
 			var consent = {};
-			var boxes = modal.querySelectorAll('[data-consentaro-type]');
-			for (var i = 0; i < boxes.length; i++) {
-				consent[boxes[i].getAttribute('data-consentaro-type')] = boxes[i].checked
-					? 'granted'
-					: 'denied';
+			var list = boxes();
+			for (var i = 0; i < list.length; i++) {
+				var types = typesOf(list[i]);
+				for (var j = 0; j < types.length; j++) {
+					consent[types[j]] = list[i].checked ? 'granted' : 'denied';
+				}
 			}
 			consent.functionality_storage = 'granted';
 			consent.security_storage = 'granted';
@@ -235,13 +245,16 @@
 		});
 	}
 
-	// Move focus into the banner on first render — but only if the visitor
-	// isn't already interacting with something else on the page.
+	// Only a banner that covers the page takes focus, and it goes to the panel:
+	// a focus ring on "Accept" would make one answer stand out.
+	var panel = root && root.getAttribute('role') === 'dialog' && root.querySelector('.consentaro-banner__panel');
 	if (
-		document.activeElement === document.body ||
-		document.activeElement === document.documentElement
+		panel &&
+		!cfg.preview &&
+		(document.activeElement === document.body || document.activeElement === document.documentElement)
 	) {
-		var firstFocusable = root && root.querySelector('[data-consentaro-action]');
-		if (firstFocusable) firstFocusable.focus();
+		panel.setAttribute('tabindex', '-1');
+		panel.style.outline = 'none';
+		panel.focus();
 	}
 })();

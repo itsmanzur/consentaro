@@ -7,6 +7,7 @@ import {
 	TextControl,
 	TextareaControl,
 	RangeControl,
+	ToggleControl,
 	Button,
 	Dropdown,
 	ColorPicker,
@@ -17,132 +18,14 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { checkContrast } from './contrast';
+import PresetPicker from './PresetPicker';
+import SitePreview from './SitePreview';
 
 const admin = window.consentaroAdmin || {};
 const DEFAULTS = admin.defaults || {};
-
-const PRESETS = [
-	{
-		id: 'consentaro',
-		label: __( 'Consentaro', 'consentaro' ),
-		colors: {
-			bg: '#10192B',
-			text_color: '#ffffff',
-			btn_primary_bg: '#0E7C66',
-			btn_primary_text: '#ffffff',
-			btn_secondary_bg: '#26314A',
-			btn_secondary_text: '#ffffff',
-		},
-	},
-	{
-		id: 'minimal',
-		label: __( 'Minimal', 'consentaro' ),
-		colors: {
-			bg: '#ffffff',
-			text_color: '#1a1a1a',
-			btn_primary_bg: '#3c434a',
-			btn_primary_text: '#ffffff',
-			btn_secondary_bg: '#f0f0f1',
-			btn_secondary_text: '#1a1a1a',
-		},
-	},
-	{
-		id: 'dark',
-		label: __( 'Dark', 'consentaro' ),
-		colors: {
-			bg: '#10192B',
-			text_color: '#ffffff',
-			btn_primary_bg: '#2FD9AE',
-			btn_primary_text: '#10192B',
-			btn_secondary_bg: '#26314A',
-			btn_secondary_text: '#ffffff',
-		},
-	},
-	{
-		id: 'warm',
-		label: __( 'Warm', 'consentaro' ),
-		colors: {
-			bg: '#FBF3E1',
-			text_color: '#10192B',
-			btn_primary_bg: '#F5B942',
-			btn_primary_text: '#10192B',
-			btn_secondary_bg: '#F0E6CE',
-			btn_secondary_text: '#10192B',
-		},
-	},
-];
-
-const PRESET_COLOR_KEYS = [
-	'bg',
-	'text_color',
-	'btn_primary_bg',
-	'btn_primary_text',
-	'btn_secondary_bg',
-	'btn_secondary_text',
-];
-
-// Same list (and order) the front-end preferences modal renders.
-const PREVIEW_CATEGORIES = [
-	__( 'Analytics', 'consentaro' ),
-	__( 'Advertising', 'consentaro' ),
-	__( 'Ad user data', 'consentaro' ),
-	__( 'Ad personalization', 'consentaro' ),
-	__( 'Personalization', 'consentaro' ),
-];
-
-const isPresetActive = ( preset, banner ) =>
-	PRESET_COLOR_KEYS.every(
-		( key ) =>
-			( banner[ key ] || '' ).toLowerCase() ===
-			preset.colors[ key ].toLowerCase()
-	);
-
-const PresetPicker = ( { onApply, banner } ) => (
-	<div className="consentaro-admin__presets">
-		{ PRESETS.map( ( preset ) => {
-			const active = isPresetActive( preset, banner );
-			return (
-				<button
-					type="button"
-					key={ preset.id }
-					className={ `consentaro-admin__preset-swatch ${
-						active ? 'is-active' : ''
-					}` }
-					onClick={ () => onApply( preset.colors ) }
-					aria-pressed={ active }
-				>
-					<span
-						className="consentaro-admin__preset-swatch-preview"
-						aria-hidden="true"
-						style={ { background: preset.colors.bg } }
-					>
-						<span
-							className="consentaro-admin__preset-swatch-dot"
-							style={ {
-								background: preset.colors.btn_primary_bg,
-								boxShadow: `0 0 0 2px ${ preset.colors.btn_primary_text }, 0 0 0 3px #fff`,
-							} }
-						/>
-						{ active && (
-							<span
-								className="consentaro-admin__preset-swatch-check"
-								aria-hidden="true"
-							>
-								✓
-							</span>
-						) }
-					</span>
-					<span className="consentaro-admin__preset-swatch-label">
-						{ preset.label }
-					</span>
-				</button>
-			);
-		} ) }
-	</div>
-);
 
 // A label equal to the built-in default is shown blank (with the default as
 // placeholder), so "use the default" and "customized" are visibly different.
@@ -217,224 +100,38 @@ const ColorField = ( { label, color, onChange, contrastWith } ) => (
 	</BaseControl>
 );
 
-const previewVars = ( banner ) => {
-	const btnDirection = banner.btn_layout === 'stacked' ? 'column' : 'row';
-	const justifyMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
-	const marginMap = { left: '0', center: '0 auto', right: '0 0 0 auto' };
-
-	return {
-		'--consentaro-bg': banner.bg || '#ffffff',
-		'--consentaro-text': banner.text_color || '#1a1a1a',
-		'--consentaro-btn-bg': banner.btn_primary_bg || '#0E7C66',
-		'--consentaro-btn-text': banner.btn_primary_text || '#ffffff',
-		'--consentaro-btn-secondary-bg': banner.btn_secondary_bg || '#f0f0f1',
-		'--consentaro-btn-secondary-text': banner.btn_secondary_text || '#1a1a1a',
-		'--consentaro-radius': `${ banner.border_radius ?? 8 }px`,
-		'--consentaro-btn-radius': `${ banner.btn_border_radius ?? 4 }px`,
-		'--consentaro-btn-direction': btnDirection,
-		'--consentaro-btn-justify': justifyMap[ banner.btn_align ] || 'flex-start',
-		'--consentaro-btn-margin': marginMap[ banner.btn_align ] || '0',
-		'--consentaro-font-size': `${ banner.font_size ?? 13 }px`,
-	};
-};
-
-const PREVIEW_RESULTS = {
-	accept: {
-		text: __( '✓ Consent saved — Accept All', 'consentaro' ),
-		isSuccess: true,
-	},
-	deny: {
-		text: __( '✓ Consent saved — Deny All', 'consentaro' ),
-		isSuccess: true,
-	},
-	customize: {
-		text: __( 'Customize panel would open here', 'consentaro' ),
-		isSuccess: false,
-	},
-};
-
-const BannerPreview = ( { banner } ) => {
+const Preview = ( { banner } ) => {
 	const [ device, setDevice ] = useState( 'desktop' );
-	// Which surface is previewed: the banner itself or the preferences modal.
 	const [ view, setView ] = useState( 'banner' );
-	// 'banner' = showing banner; 'fading' = mid fade-out; 'result' = outcome message.
-	const [ phase, setPhase ] = useState( 'banner' );
-	const [ action, setAction ] = useState( null );
-	const fadeTimer = useRef( null );
-
-	useEffect( () => () => {
-		if ( fadeTimer.current ) {
-			clearTimeout( fadeTimer.current );
-		}
-	}, [] );
-
-	const triggerAction = ( nextAction ) => {
-		if ( nextAction === 'customize' ) {
-			setView( 'modal' );
-			return;
-		}
-		setAction( nextAction );
-		setPhase( 'fading' );
-		fadeTimer.current = setTimeout( () => setPhase( 'result' ), 300 );
-	};
-
-	const resetPreview = () => {
-		if ( fadeTimer.current ) {
-			clearTimeout( fadeTimer.current );
-		}
-		setPhase( 'banner' );
-		setAction( null );
-	};
-
-	const result = action ? PREVIEW_RESULTS[ action ] : null;
-	const vars = previewVars( banner );
-
-	// Mirrors the front end: blank copy/labels fall back to the defaults, so
-	// the preview never shows a placeholder.
-	const text = banner.text || DEFAULTS.text || '';
-	const labelAccept = banner.label_accept || DEFAULTS.label_accept || __( 'Accept All', 'consentaro' );
-	const labelDeny = banner.label_deny || DEFAULTS.label_deny || __( 'Deny All', 'consentaro' );
-	const labelCustomize =
-		banner.label_customize || DEFAULTS.label_customize || __( 'Customize', 'consentaro' );
-	const hasPrivacyLink = !! ( banner.privacy_page_id || banner.privacy_url );
+	const group = ( label, value, onPick, options ) => (
+		<div className="consentaro-toggle" role="group" aria-label={ label }>
+			{ options.map( ( [ id, text ] ) => (
+				<button
+					type="button"
+					key={ id }
+					aria-pressed={ value === id }
+					onClick={ () => onPick( id ) }
+				>
+					{ text }
+				</button>
+			) ) }
+		</div>
+	);
 
 	return (
 		<div className="consentaro-admin__preview">
 			<div className="consentaro-admin__preview-label">
-				<span>{ __( 'Live preview', 'consentaro' ) }</span>
-				<div
-					className="consentaro-admin__preview-device-toggle"
-					role="group"
-					aria-label={ __( 'Preview device size', 'consentaro' ) }
-				>
-					<button
-						type="button"
-						className={ device === 'desktop' ? 'is-active' : '' }
-						onClick={ () => setDevice( 'desktop' ) }
-					>
-						{ __( 'Desktop', 'consentaro' ) }
-					</button>
-					<button
-						type="button"
-						className={ device === 'mobile' ? 'is-active' : '' }
-						onClick={ () => setDevice( 'mobile' ) }
-					>
-						{ __( 'Mobile', 'consentaro' ) }
-					</button>
-				</div>
+				{ group( __( 'What to preview', 'consentaro' ), view, setView, [
+					[ 'banner', __( 'Banner', 'consentaro' ) ],
+					[ 'modal', __( 'Choices', 'consentaro' ) ],
+					[ 'after', __( 'Afterwards', 'consentaro' ) ],
+				] ) }
+				{ group( __( 'Preview device size', 'consentaro' ), device, setDevice, [
+					[ 'desktop', __( 'Desktop', 'consentaro' ) ],
+					[ 'mobile', __( 'Mobile', 'consentaro' ) ],
+				] ) }
 			</div>
-
-			<div
-				className="consentaro-admin__preview-device-toggle consentaro-admin__preview-view-toggle"
-				role="group"
-				aria-label={ __( 'Preview surface', 'consentaro' ) }
-			>
-				<button
-					type="button"
-					className={ view === 'banner' ? 'is-active' : '' }
-					onClick={ () => setView( 'banner' ) }
-				>
-					{ __( 'Banner', 'consentaro' ) }
-				</button>
-				<button
-					type="button"
-					className={ view === 'modal' ? 'is-active' : '' }
-					onClick={ () => setView( 'modal' ) }
-				>
-					{ __( 'Preferences modal', 'consentaro' ) }
-				</button>
-			</div>
-
-			<div
-				className={ `consentaro-admin__preview-stage consentaro-admin__preview-stage--${
-					view === 'modal' ? 'modal' : banner.position || 'bottom'
-				} ${ device === 'mobile' ? 'is-mobile' : '' }` }
-			>
-				{ view === 'banner' && phase !== 'result' && (
-					<div
-						className={ `consentaro-admin__preview-banner ${
-							phase === 'fading' ? 'is-fading' : ''
-						}` }
-						style={ vars }
-					>
-						<p>
-							{ text }
-							{ hasPrivacyLink && (
-								<>
-									{ ' ' }
-									<span className="consentaro-admin__preview-link">
-										{ __( 'Privacy Policy', 'consentaro' ) }
-									</span>
-								</>
-							) }
-						</p>
-						<div className="consentaro-admin__preview-actions">
-							<button
-								type="button"
-								className="is-primary"
-								onClick={ () => triggerAction( 'accept' ) }
-							>
-								{ labelAccept }
-							</button>
-							<button
-								type="button"
-								className="is-secondary"
-								onClick={ () => triggerAction( 'deny' ) }
-							>
-								{ labelDeny }
-							</button>
-							<button
-								type="button"
-								className="is-tertiary"
-								onClick={ () => triggerAction( 'customize' ) }
-							>
-								{ labelCustomize }
-							</button>
-						</div>
-					</div>
-				) }
-
-				{ view === 'banner' && phase === 'result' && result && (
-					<div className="consentaro-admin__preview-result">
-						<p
-							className={ `consentaro-admin__preview-result-text ${
-								result.isSuccess ? 'is-success' : ''
-							}` }
-						>
-							{ result.text }
-						</p>
-						<button
-							type="button"
-							className="consentaro-admin__preview-reset"
-							onClick={ resetPreview }
-						>
-							{ __( '↺ Reset preview', 'consentaro' ) }
-						</button>
-					</div>
-				) }
-
-				{ view === 'modal' && (
-					<div className="consentaro-admin__preview-modal" style={ vars }>
-						<h4>{ __( 'Customize cookies', 'consentaro' ) }</h4>
-						<ul>
-							{ PREVIEW_CATEGORIES.map( ( name ) => (
-								<li key={ name }>
-									<span>{ name }</span>
-									<input type="checkbox" tabIndex={ -1 } readOnly aria-hidden="true" />
-								</li>
-							) ) }
-						</ul>
-						<div className="consentaro-admin__preview-modal-actions">
-							<button type="button" className="is-secondary">
-								{ __( 'Cancel', 'consentaro' ) }
-							</button>
-							<button type="button" className="is-primary">
-								{ __( 'Save preferences', 'consentaro' ) }
-							</button>
-						</div>
-					</div>
-				) }
-			</div>
+			<SitePreview banner={ banner } view={ view } device={ device } />
 		</div>
 	);
 };
@@ -443,17 +140,15 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 	const banner = form.banner || {};
 	const pages = Array.isArray( admin.pages ) ? admin.pages : [];
 
-	const applyPreset = ( colors ) => {
-		Object.entries( colors ).forEach( ( [ key, value ] ) => onChange( key, value ) );
-	};
-
 	const bg = banner.bg || '#ffffff';
 	const btnBg = banner.btn_primary_bg || '#0E7C66';
 	const btn2Bg = banner.btn_secondary_bg || '#f0f0f1';
 	const pairs = [
 		[ banner.text_color || '#1a1a1a', bg ],
 		[ banner.btn_primary_text || '#ffffff', btnBg ],
-		[ banner.btn_secondary_text || '#1a1a1a', btn2Bg ],
+		...( banner.equal_buttons
+			? []
+			: [ [ banner.btn_secondary_text || '#1a1a1a', btn2Bg ] ] ),
 	];
 	const anyFail = pairs.some( ( [ fg, back ] ) => ! checkContrast( fg, back ).passes );
 
@@ -482,14 +177,14 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 					<VStack spacing={ 4 }>
 						<div className="consentaro-admin__field">
 							<BaseControl
-								label={ __( 'Theme presets', 'consentaro' ) }
+								label={ __( 'Style', 'consentaro' ) }
 								help={ __(
-									'Applies colors only — position, text, and radius stay as they are.',
+									'Changes colors and corners. Your text and position stay as they are.',
 									'consentaro'
 								) }
 								__nextHasNoMarginBottom
 							>
-								<PresetPicker onApply={ applyPreset } banner={ banner } />
+								<PresetPicker banner={ banner } onChange={ onChange } />
 							</BaseControl>
 						</div>
 
@@ -501,19 +196,33 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 									label={ __( 'Position', 'consentaro' ) }
 									value={ banner.position || 'bottom' }
 									options={ [
-										{ label: __( 'Bottom bar', 'consentaro' ), value: 'bottom' },
-										{ label: __( 'Top bar', 'consentaro' ), value: 'top' },
 										{
-											label: __( 'Bottom-right floating', 'consentaro' ),
+											label: __( 'Card, bottom left', 'consentaro' ),
+											value: 'bottom-left',
+										},
+										{
+											label: __( 'Card, bottom right', 'consentaro' ),
 											value: 'bottom-right',
 										},
-										{ label: __( 'Center modal', 'consentaro' ), value: 'modal' },
+										{ label: __( 'Bottom bar', 'consentaro' ), value: 'bottom' },
+										{ label: __( 'Top bar', 'consentaro' ), value: 'top' },
+										{ label: __( 'Middle of the screen', 'consentaro' ), value: 'modal' },
 									] }
 									onChange={ ( position ) => onChange( 'position', position ) }
 									__nextHasNoMarginBottom
 									__next40pxDefaultSize
 								/>
 							</div>
+
+							<TextControl
+								label={ __( 'Heading', 'consentaro' ) }
+								value={ banner.title || '' }
+								maxLength={ 80 }
+								onChange={ ( v ) => onChange( 'title', v ) }
+								help={ __( 'Leave blank for no heading.', 'consentaro' ) }
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
 
 							<TextareaControl
 								label={ __( 'Banner text', 'consentaro' ) }
@@ -534,7 +243,7 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 									__next40pxDefaultSize
 								/>
 								<TextControl
-									label={ __( 'Deny button', 'consentaro' ) }
+									label={ __( 'Reject button', 'consentaro' ) }
 									value={ customLabel( banner.label_deny, DEFAULTS.label_deny ) }
 									placeholder={ DEFAULTS.label_deny }
 									maxLength={ 40 }
@@ -543,7 +252,7 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 									__next40pxDefaultSize
 								/>
 								<TextControl
-									label={ __( 'Customize button', 'consentaro' ) }
+									label={ __( 'Choose button', 'consentaro' ) }
 									value={ customLabel( banner.label_customize, DEFAULTS.label_customize ) }
 									placeholder={ DEFAULTS.label_customize }
 									maxLength={ 40 }
@@ -604,6 +313,30 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 						</div>
 
 						<div className="consentaro-admin__section-group">
+							<SectionHeading>{ __( 'Fair choice', 'consentaro' ) }</SectionHeading>
+							<ToggleControl
+								label={ __( 'Accept and Reject look the same', 'consentaro' ) }
+								help={ __(
+									'Privacy regulators in Europe expect rejecting to be as easy as accepting.',
+									'consentaro'
+								) }
+								checked={ !! banner.equal_buttons }
+								onChange={ ( v ) => onChange( 'equal_buttons', v ) }
+								__nextHasNoMarginBottom
+							/>
+							<ToggleControl
+								label={ __( 'Keep a “Cookie settings” button on every page', 'consentaro' ) }
+								help={ __(
+									'Appears once a visitor has chosen, so they can change their mind. You can also place [consentaro_settings] in your footer.',
+									'consentaro'
+								) }
+								checked={ !! banner.reopen_button }
+								onChange={ ( v ) => onChange( 'reopen_button', v ) }
+								__nextHasNoMarginBottom
+							/>
+						</div>
+
+						<div className="consentaro-admin__section-group">
 							<SectionHeading>{ __( 'Colors', 'consentaro' ) }</SectionHeading>
 
 							<div className="consentaro-admin__colors">
@@ -629,17 +362,21 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 									contrastWith={ btnBg }
 									onChange={ ( v ) => onChange( 'btn_primary_text', v ) }
 								/>
-								<ColorField
-									label={ __( 'Secondary button background', 'consentaro' ) }
-									color={ btn2Bg }
-									onChange={ ( v ) => onChange( 'btn_secondary_bg', v ) }
-								/>
-								<ColorField
-									label={ __( 'Secondary button text', 'consentaro' ) }
-									color={ banner.btn_secondary_text || '#1a1a1a' }
-									contrastWith={ btn2Bg }
-									onChange={ ( v ) => onChange( 'btn_secondary_text', v ) }
-								/>
+								{ ! banner.equal_buttons && (
+									<>
+										<ColorField
+											label={ __( 'Secondary button background', 'consentaro' ) }
+											color={ btn2Bg }
+											onChange={ ( v ) => onChange( 'btn_secondary_bg', v ) }
+										/>
+										<ColorField
+											label={ __( 'Secondary button text', 'consentaro' ) }
+											color={ banner.btn_secondary_text || '#1a1a1a' }
+											contrastWith={ btn2Bg }
+											onChange={ ( v ) => onChange( 'btn_secondary_text', v ) }
+										/>
+									</>
+								) }
 							</div>
 							<p
 								className={ `consentaro-admin__field-help consentaro-contrast-summary ${
@@ -756,7 +493,7 @@ const DesignTab = ( { form, onChange, onReset, saving } ) => {
 				</CardFooter>
 			</Card>
 
-			<BannerPreview banner={ banner } />
+			<Preview banner={ banner } />
 		</div>
 	);
 };

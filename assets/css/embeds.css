@@ -1,0 +1,8 @@
+.consentaro-embed{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:180px;padding:16px;border:1px solid rgba(128,128,128,.35);border-radius:6px;background:#f0f0f1;color:#1a1a1a;font:14px/1.5 system-ui,sans-serif;text-align:center}
+.consentaro-embed__box{max-width:460px}
+.consentaro-embed__text{margin:0 0 12px}
+.consentaro-embed__btn{padding:10px 16px;border:0;border-radius:4px;background:#0E7C66;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.consentaro-embed__btn:hover{background:#0b5f4e}
+.consentaro-embed__btn:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #2FD9AE}
+.consentaro-embed__btn[disabled]{opacity:.6;cursor:wait}
+.consentaro-embed__error{margin:10px 0 0;color:#A8483E;font-weight:600}

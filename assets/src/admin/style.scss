@@ -1,34 +1,66 @@
 // Brand colors
-$consentaro-ink: #10192B;
+$consentaro-ink: #14231e;
+$consentaro-muted: #55645e;
+$consentaro-line: #dfe5e2;
 $consentaro-teal: #0E7C66;
+$consentaro-teal-deep: #0b5f4e;
 $consentaro-teal-bright: #2FD9AE;
 $consentaro-gold: #F5B942;
+$consentaro-sand: #fdf0d0;
+$consentaro-sand-ink: #4b3705;
 
 // Light brand tints for accent surfaces (badges, hero panels, active nav rows)
 $consentaro-teal-tint-bg: rgba(14, 124, 102, 0.08);
 $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 
 .consentaro-admin {
-	max-width: 780px;
-	margin: 8px 0 40px;
-	font-size: 13px;
+	// Undo #wpcontent's left gutter, so the header spans the whole screen.
+	margin: 0 0 40px -20px;
+	color: $consentaro-ink;
+	font-size: 14px;
+	line-height: 1.5;
 
 	// Re-theme WP core / @wordpress/components accent color for this screen only
-	// (primary buttons, links, toggles, checkboxes, tabs, focus rings).
+	// (primary buttons, links, toggles, checkboxes, focus rings).
 	--wp-admin-theme-color: #{$consentaro-teal};
-	--wp-admin-theme-color-darker-10: #{$consentaro-teal-bright};
+	--wp-admin-theme-color-darker-10: #{$consentaro-teal-deep};
 	--wp-admin-theme-color-darker-20: #{$consentaro-ink};
 	--wp-components-color-accent: #{$consentaro-teal};
-	--wp-components-color-accent-darker-10: #{$consentaro-teal-bright};
+	--wp-components-color-accent-darker-10: #{$consentaro-teal-deep};
 	--wp-components-color-accent-darker-20: #{$consentaro-ink};
-}
 
-.consentaro-admin--guide {
-	max-width: 980px;
-}
+	a { color: $consentaro-teal; }
+	a:hover { color: $consentaro-teal-deep; }
 
-.consentaro-admin--wide {
-	max-width: 1280px;
+	h1 {
+		margin: 0 0 8px;
+		padding: 0;
+		font-size: 32px;
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+		color: inherit;
+	}
+
+	h2 {
+		margin: 0 0 8px;
+		font-size: 18px;
+		font-weight: 700;
+		line-height: 1.3;
+		color: inherit;
+	}
+
+	p { font-size: inherit; }
+
+	.components-button {
+		min-height: 40px;
+		border-radius: 8px;
+		padding: 0 18px;
+		font-weight: 600;
+	}
+
+	.components-button.is-link { min-height: 0; padding: 0; }
 }
 
 .consentaro-admin--loading {
@@ -39,88 +71,8 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	color: #646970;
 }
 
-.consentaro-admin__header {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 16px;
-	margin-bottom: 8px;
-}
-
-.consentaro-admin__brand {
-	display: flex;
-	align-items: flex-start;
-	gap: 12px;
-}
-
-.consentaro-admin__status {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	margin-top: 4px;
-	padding: 6px 12px;
-	border-radius: 999px;
-	font-size: 12px;
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-.consentaro-admin__status-dot {
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-}
-
-.consentaro-admin__status--active {
-	background: #edfaef;
-	border: 1px solid #b4e6bb;
-	color: #1a7f37;
-}
-
-.consentaro-admin__status--active .consentaro-admin__status-dot {
-	background: #1a7f37;
-}
-
-.consentaro-admin__status--disabled {
-	background: #fcf0f1;
-	border: 1px solid #f3c6c6;
-	color: #b32d2e;
-}
-
-.consentaro-admin__status--disabled .consentaro-admin__status-dot {
-	background: #b32d2e;
-}
-
-.consentaro-admin__mark {
-	width: 36px;
-	height: 36px;
-	margin-top: 4px;
-	flex-shrink: 0;
-}
-
-.consentaro-admin__mark svg {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-
-.consentaro-admin__header h1 {
-	margin: 0 0 2px;
-	font-size: 23px;
-	font-weight: 600;
-	line-height: 1.3;
-	color: #1d2327;
-}
-
-.consentaro-admin__tagline {
-	margin: 0;
-	color: #646970;
-	font-size: 13px;
-}
-
 .consentaro-admin__notice {
-	margin: 12px 0 4px;
+	margin: 0 0 20px;
 }
 
 .consentaro-admin__notice-anim {
@@ -145,18 +97,10 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	}
 }
 
-.consentaro-admin__tabs {
-	margin-top: 12px;
-}
-
-.consentaro-admin__tabs .components-tab-panel__tabs {
-	margin-bottom: 16px;
-	border-bottom: 1px solid #dcdcde;
-}
-
 .consentaro-admin__card {
-	border: 1px solid #dcdcde;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	border: 1px solid $consentaro-line;
+	border-radius: 12px;
+	box-shadow: none;
 }
 
 .consentaro-admin__card .components-card-header {
@@ -211,51 +155,9 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	padding-top: 4px;
 }
 
-.consentaro-admin__badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	width: fit-content;
-	max-width: 100%;
-	padding: 8px 12px;
-	border-radius: 6px;
-	border: 1px solid #dcdcde;
-	background: #fff;
-	font-size: 12px;
-	line-height: 1.4;
-	color: #2c3338;
-}
-
-.consentaro-admin__badge-label {
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	font-size: 10px;
-	font-weight: 600;
-	color: #646970;
-}
-
-.consentaro-admin__badge-value {
-	font-weight: 600;
-	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.consentaro-admin__badge-sep {
-	color: #c3c4c7;
-}
-
-.consentaro-admin__badge--eu {
-	border-color: $consentaro-teal-tint-border;
-	background: $consentaro-teal-tint-bg;
-}
-
-.consentaro-admin__badge--other {
-	border-color: #dcdcde;
-	background: #f6f7f7;
-}
-
 .consentaro-admin__design {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 	gap: 20px;
 	align-items: start;
 }
@@ -276,10 +178,8 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 }
 
 .consentaro-admin__section-group {
-	border: 1px solid #c3c4c7;
-	border-radius: 6px;
-	background: #fcfcfc;
-	padding: 16px;
+	padding: 18px 0 0;
+	border-top: 1px solid $consentaro-line;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -347,269 +247,16 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 }
 
 .consentaro-admin__preview {
-	border: 1px solid #dcdcde;
-	border-radius: 2px;
-	overflow: hidden;
-	background: #fff;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	min-width: 0;
 }
 
 .consentaro-admin__preview-label {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
-	padding: 10px 16px;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: #646970;
-	border-bottom: 1px solid #f0f0f1;
-	background: #fcfcfc;
-}
-
-.consentaro-admin__preview-device-toggle {
-	display: flex;
-	gap: 4px;
-	text-transform: none;
-	letter-spacing: normal;
-}
-
-.consentaro-admin__preview-device-toggle button {
-	border: 1px solid #dcdcde;
-	background: #fff;
-	color: #50575e;
-	border-radius: 3px;
-	padding: 3px 9px;
-	font-size: 11px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.consentaro-admin__preview-device-toggle button.is-active {
-	background: $consentaro-teal;
-	border-color: $consentaro-teal;
-	color: #fff;
-}
-
-.consentaro-admin__preview-stage {
-	position: relative;
-	min-height: 220px;
-	padding: 20px;
-	background:
-		linear-gradient(45deg, #f0f0f1 25%, transparent 25%),
-		linear-gradient(-45deg, #f0f0f1 25%, transparent 25%),
-		linear-gradient(45deg, transparent 75%, #f0f0f1 75%),
-		linear-gradient(-45deg, transparent 75%, #f0f0f1 75%);
-	background-size: 16px 16px;
-	background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-	background-color: #fff;
-	display: flex;
-	align-items: flex-end;
-}
-
-.consentaro-admin__preview-stage--top {
-	align-items: flex-start;
-}
-
-.consentaro-admin__preview-stage--bottom-right {
-	justify-content: flex-end;
-	align-items: flex-end;
-}
-
-.consentaro-admin__preview-stage--modal {
-	align-items: center;
-	justify-content: center;
-}
-
-.consentaro-admin__preview-stage.is-mobile {
-	max-width: 375px;
-	margin: 0 auto;
-	border-left: 8px solid #dcdcde;
-	border-right: 8px solid #dcdcde;
-	border-radius: 16px;
-}
-
-.consentaro-admin__preview-banner {
-	width: 100%;
-	max-width: 100%;
-	padding: 14px 16px;
-	border-radius: var(--consentaro-radius, 8px);
-	background: var(--consentaro-bg, #fff);
-	color: var(--consentaro-text, #1a1a1a);
-	font-size: var(--consentaro-font-size, 13px);
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-	opacity: 1;
-	transform: translateY(0);
-	transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.consentaro-admin__preview-banner.is-fading {
-	opacity: 0;
-	transform: translateY(4px);
-}
-
-.consentaro-admin__preview-stage--bottom-right .consentaro-admin__preview-banner,
-.consentaro-admin__preview-stage--modal .consentaro-admin__preview-banner {
-	max-width: 360px;
-	flex-direction: column;
-	align-items: stretch;
-}
-
-.consentaro-admin__preview-banner p {
-	margin: 0;
-	flex: 0 1 180px;
-	line-height: 1.45;
-	font-size: var(--consentaro-font-size, 13px);
-}
-
-.consentaro-admin__preview-actions {
-	display: flex;
-	gap: 8px;
-	flex-shrink: 0;
-	flex-direction: var(--consentaro-btn-direction, row);
-	justify-content: var(--consentaro-btn-justify, flex-start);
-	align-items: var(--consentaro-btn-justify, flex-start);
-	margin: var(--consentaro-btn-margin, 0);
-}
-
-.consentaro-admin__preview-actions button {
-	border: 0;
-	border-radius: var(--consentaro-btn-radius, 4px);
-	padding: 8px 12px;
-	font-size: var(--consentaro-font-size, 13px);
-	font-weight: 500;
-	cursor: pointer;
-}
-
-.consentaro-admin__preview-actions .is-primary {
-	background: var(--consentaro-btn-bg, #{$consentaro-teal});
-	color: var(--consentaro-btn-text, #fff);
-}
-
-.consentaro-admin__preview-actions .is-secondary {
-	background: var(--consentaro-btn-secondary-bg, #f0f0f1);
-	color: var(--consentaro-btn-secondary-text, #1a1a1a);
-}
-
-.consentaro-admin__preview-actions .is-tertiary {
-	background: transparent;
-	color: var(--consentaro-btn-secondary-text, #1a1a1a);
-	border: 1px solid rgba(0, 0, 0, 0.16) !important;
-}
-
-.consentaro-admin__preview-result {
-	width: 100%;
-	max-width: 100%;
-	padding: 14px 16px;
-	border-radius: 8px;
-	background: #fff;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-	text-align: left;
-}
-
-.consentaro-admin__preview-stage--bottom-right .consentaro-admin__preview-result,
-.consentaro-admin__preview-stage--modal .consentaro-admin__preview-result {
-	max-width: 360px;
-}
-
-.consentaro-admin__preview-result-text {
-	margin: 0;
-	font-size: 13px;
-	font-weight: 600;
-	color: #50575e;
-}
-
-.consentaro-admin__preview-result-text.is-success {
-	color: $consentaro-teal;
-}
-
-.consentaro-admin__preview-reset {
-	display: inline-block;
-	margin-top: 8px;
-	border: 0;
-	background: transparent;
-	padding: 0;
-	font-size: 12px;
-	color: $consentaro-teal;
-	cursor: pointer;
-	text-decoration: underline;
-}
-
-.consentaro-admin__preview-reset:hover {
-	color: $consentaro-teal-bright;
-}
-
-.consentaro-admin__presets {
-	display: flex;
-	flex-wrap: wrap;
 	gap: 10px;
-}
-
-.consentaro-admin__preset-swatch {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	width: 84px;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
-	background: #fff;
-	padding: 8px;
-	cursor: pointer;
-}
-
-.consentaro-admin__preset-swatch:hover {
-	border-color: $consentaro-teal;
-}
-
-.consentaro-admin__preset-swatch.is-active {
-	border-color: $consentaro-teal;
-	box-shadow: 0 0 0 1px $consentaro-teal;
-}
-
-.consentaro-admin__preset-swatch-preview {
-	position: relative;
-	display: block;
-	width: 100%;
-	height: 36px;
-	border-radius: 4px;
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.consentaro-admin__preset-swatch-dot {
-	position: absolute;
-	right: 6px;
-	bottom: 6px;
-	width: 12px;
-	height: 12px;
-	border-radius: 50%;
-}
-
-.consentaro-admin__preset-swatch-check {
-	position: absolute;
-	top: 4px;
-	left: 4px;
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
-	background: $consentaro-teal;
-	color: #fff;
-	font-size: 10px;
-	line-height: 16px;
-	text-align: center;
-	box-shadow: 0 0 0 2px #fff;
-}
-
-.consentaro-admin__preset-swatch-label {
-	font-size: 11px;
-	font-weight: 600;
-	color: #2c3338;
+	margin-bottom: 12px;
 }
 
 /* —— Interactive Guide —— */
@@ -758,61 +405,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	line-height: 1.5;
 }
 
-.consentaro-guide__progress {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin-bottom: 14px;
-}
-
-.consentaro-guide__progress-bar {
-	flex: 1;
-	height: 8px;
-	background: #f0f0f1;
-	border-radius: 999px;
-	overflow: hidden;
-}
-
-.consentaro-guide__progress-bar span {
-	display: block;
-	height: 100%;
-	background: $consentaro-teal;
-	border-radius: 999px;
-	transition: width 0.25s ease, background-color 0.25s ease;
-}
-
-.consentaro-guide__progress-bar span.is-complete {
-	background: $consentaro-teal-bright;
-}
-
-.consentaro-guide__success {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-bottom: 12px;
-	padding: 10px 14px;
-	border: 1px solid $consentaro-teal-tint-border;
-	border-radius: 4px;
-	background: $consentaro-teal-tint-bg;
-	color: $consentaro-teal;
-	font-weight: 600;
-	font-size: 13px;
-	animation: consentaro-guide-success-in 0.3s ease;
-}
-
-.consentaro-guide__success-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 18px;
-	height: 18px;
-	border-radius: 50%;
-	background: $consentaro-teal;
-	color: #fff;
-	font-size: 11px;
-	flex-shrink: 0;
-}
-
 @keyframes consentaro-guide-success-in {
 	from {
 		opacity: 0;
@@ -832,64 +424,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	.consentaro-guide__success {
 		animation: none;
 	}
-}
-
-.consentaro-guide__progress-label {
-	font-size: 12px;
-	font-weight: 600;
-	color: #646970;
-	white-space: nowrap;
-}
-
-.consentaro-guide__checklist {
-	list-style: none;
-	margin: 0 0 16px;
-	padding: 0;
-	border: 1px solid #dcdcde;
-	background: #fff;
-	border-radius: 2px;
-}
-
-.consentaro-guide__checklist li {
-	border-bottom: 1px solid #f0f0f1;
-}
-
-.consentaro-guide__checklist li:last-child {
-	border-bottom: 0;
-}
-
-.consentaro-guide__checklist label {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	padding: 12px 14px;
-	cursor: pointer;
-	line-height: 1.45;
-}
-
-.consentaro-guide__checklist input {
-	margin-top: 2px;
-}
-
-.consentaro-guide__checklist .is-done {
-	color: #646970;
-	text-decoration: line-through;
-}
-
-.consentaro-guide__checklist-auto {
-	cursor: default;
-}
-
-.consentaro-guide__auto-tag {
-	font-style: normal;
-	font-size: 11px;
-	color: #646970;
-}
-
-.consentaro-guide__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
 }
 
 .consentaro-guide__module {
@@ -960,24 +494,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 
 .consentaro-guide__bullets li + li {
 	margin-top: 8px;
-}
-
-.consentaro-guide__footer-cta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 14px;
-	margin-top: 14px;
-	padding: 16px 18px;
-	border: 1px solid $consentaro-teal-tint-border;
-	background: $consentaro-teal-tint-bg;
-	border-radius: 2px;
-}
-
-.consentaro-guide__footer-cta p {
-	margin: 4px 0 0;
-	color: #50575e;
 }
 
 .consentaro-import__card {
@@ -1119,14 +635,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 .consentaro-admin__scripts-src {
 	word-break: break-all;
 	font-size: 11px;
-}
-
-.consentaro-admin__scripts-auto {
-	display: block;
-	margin-top: 4px;
-	font-size: 11px;
-	color: #646970;
-	text-transform: capitalize;
 }
 
 /* —— WP core / @wordpress/components accent overrides (brand color, no behavior change) —— */
@@ -1336,41 +844,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	border-radius: 50%;
 }
 
-// ---------------------------------------------------------------------------
-// UX pass: header status, setup checklist, save bar, contrast, chips, etc.
-// ---------------------------------------------------------------------------
-
-.consentaro-admin__header-right {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin-top: 4px;
-
-	.consentaro-admin__status {
-		margin-top: 0;
-	}
-}
-
-.consentaro-admin__help-link {
-	padding: 0;
-	border: 0;
-	background: none;
-	color: $consentaro-teal;
-	font-size: 13px;
-	text-decoration: underline;
-	cursor: pointer;
-}
-
-.consentaro-admin__status--incomplete {
-	background: #fff8e5;
-	border: 1px solid #f5d27a;
-	color: #7a5200;
-
-	.consentaro-admin__status-dot {
-		background: #c08400;
-	}
-}
-
 .consentaro-admin__field-ok {
 	color: #1a7f37;
 	font-weight: 600;
@@ -1402,99 +875,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 
 .consentaro-geo__text {
 	flex: 1 1 260px;
-}
-
-// Setup checklist
-.consentaro-setup {
-	padding: 14px 16px;
-	border: 1px solid #f5d27a;
-	border-radius: 4px;
-	background: #fffdf5;
-
-	&.is-complete {
-		border-color: $consentaro-teal-tint-border;
-		background: $consentaro-teal-tint-bg;
-	}
-}
-
-.consentaro-setup__head {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	margin-bottom: 8px;
-}
-
-.consentaro-setup__count {
-	font-size: 12px;
-	font-weight: 600;
-	color: #646970;
-}
-
-.consentaro-setup__bar {
-	height: 6px;
-	margin-bottom: 10px;
-	border-radius: 999px;
-	background: #e2e4e7;
-	overflow: hidden;
-
-	span {
-		display: block;
-		height: 100%;
-		background: $consentaro-teal;
-		transition: width 0.25s ease;
-	}
-}
-
-.consentaro-setup__list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 4px 10px;
-		padding: 6px 0;
-		border-top: 1px solid rgba(0, 0, 0, 0.06);
-	}
-}
-
-.consentaro-setup__mark {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 18px;
-	height: 18px;
-	border: 2px solid #c3c4c7;
-	border-radius: 50%;
-	font-size: 11px;
-	color: #fff;
-	flex-shrink: 0;
-}
-
-.is-done > .consentaro-setup__mark {
-	border-color: $consentaro-teal;
-	background: $consentaro-teal;
-}
-
-.consentaro-setup__label {
-	flex: 1 1 200px;
-}
-
-.is-done > .consentaro-setup__label {
-	color: #646970;
-}
-
-.consentaro-setup__actions {
-	display: inline-flex;
-	flex-wrap: wrap;
-	gap: 4px 12px;
-	font-size: 12px;
-}
-
-.consentaro-setup__link {
-	color: $consentaro-teal;
 }
 
 // Sticky global save bar
@@ -1584,70 +964,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 @media (max-width: 600px) {
 	.consentaro-admin__field-grid--3 {
 		grid-template-columns: 1fr;
-	}
-}
-
-// Design preview extras
-.consentaro-admin__preview-view-toggle {
-	margin: 0 0 8px;
-}
-
-.consentaro-admin__preview-link {
-	text-decoration: underline;
-}
-
-.consentaro-admin__preview-modal {
-	width: 100%;
-	max-width: 300px;
-	padding: 16px;
-	border-radius: var(--consentaro-radius, 8px);
-	background: var(--consentaro-bg, #fff);
-	color: var(--consentaro-text, #1a1a1a);
-	font-size: var(--consentaro-font-size, 13px);
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-
-	h4 {
-		margin: 0 0 10px;
-		font-size: 15px;
-		color: inherit;
-	}
-
-	ul {
-		margin: 0 0 12px;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		display: flex;
-		justify-content: space-between;
-		padding: 6px 0;
-		border-bottom: 1px solid rgba(128, 128, 128, 0.28);
-	}
-}
-
-.consentaro-admin__preview-modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-
-	button {
-		padding: 8px 12px;
-		border: 0;
-		border-radius: var(--consentaro-btn-radius, 4px);
-		font: inherit;
-		font-weight: 600;
-		cursor: default;
-	}
-
-	.is-primary {
-		background: var(--consentaro-btn-bg, #{$consentaro-teal});
-		color: var(--consentaro-btn-text, #fff);
-	}
-
-	.is-secondary {
-		background: var(--consentaro-btn-secondary-bg, #f0f0f1);
-		color: var(--consentaro-btn-secondary-text, #1a1a1a);
 	}
 }
 
@@ -1774,10 +1090,6 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 	color: #757b81;
 }
 
-.consentaro-admin__scripts-auto {
-	display: none;
-}
-
 .consentaro-savebar .components-button.is-primary:disabled,
 .consentaro-savebar .components-button.is-primary[aria-disabled='true'] {
 	opacity: 0.45;
@@ -1843,3 +1155,444 @@ $consentaro-teal-tint-border: rgba(14, 124, 102, 0.28);
 .consentaro-check__msg {
 	flex: 1 1 240px;
 }
+
+/* ---------- Page frame ---------- */
+
+.consentaro-main {
+	max-width: 1160px;
+	padding: 32px;
+	box-sizing: border-box;
+}
+
+.consentaro-head {
+	padding: 14px 32px 0;
+	background: #fff;
+	border-bottom: 1px solid $consentaro-line;
+}
+
+.consentaro-head__top,
+.consentaro-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+}
+
+.consentaro-head__top { min-height: 44px; padding-bottom: 6px; }
+.consentaro-title { margin-bottom: 24px; }
+.consentaro-title .consentaro-lead { margin-bottom: 0; }
+
+.consentaro-head__brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 19px;
+}
+
+.consentaro-head__state {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	color: $consentaro-teal-deep;
+
+	> span { width: 9px; height: 9px; border-radius: 50%; background: $consentaro-teal; }
+	&.is-off { color: #8a5a00; }
+	&.is-off > span { background: $consentaro-gold; }
+}
+
+.consentaro-head__nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 26px;
+
+	a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		box-sizing: border-box;
+		border-bottom: 3px solid transparent;
+		font-size: 15px;
+		color: $consentaro-muted;
+		text-decoration: none;
+	}
+	a:hover { color: $consentaro-ink; }
+	a:focus:not(:focus-visible) { outline: 0; box-shadow: none; }
+	a[aria-current] { border-color: $consentaro-teal; font-weight: 600; color: $consentaro-ink; }
+}
+
+.consentaro-admin a:focus-visible,
+.consentaro-admin button:focus-visible,
+.consentaro-admin summary:focus-visible {
+	outline: 2px solid $consentaro-teal;
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.consentaro-lead { margin: 0 0 26px; font-size: 16px !important; color: $consentaro-muted; }
+.consentaro-small { margin: 0 0 10px; color: $consentaro-muted; }
+
+.consentaro-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: $consentaro-teal;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.consentaro-cols { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.consentaro-cols__main { flex: 1.7 1 440px; min-width: 0; }
+.consentaro-cols__side { flex: 1 1 300px; min-width: 0; }
+.consentaro-cols__side > * + * { margin-top: 24px; }
+.consentaro-cols__side.consentaro-checks > * + * { margin-top: 0; }
+
+.consentaro-hint {
+	margin: 10px 0 0;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: $consentaro-sand;
+	color: $consentaro-sand-ink;
+
+	a, a:hover { color: inherit; font-weight: 600; }
+}
+
+.consentaro-tone--ok { color: $consentaro-teal-deep; }
+.consentaro-tone--ask { color: #8a5a00; }
+.consentaro-tone--quiet { color: $consentaro-muted; }
+
+/* ---------- First screen ---------- */
+
+.consentaro-preview {
+	overflow: hidden;
+	border: 1px solid $consentaro-line;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.consentaro-preview__bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 4px 16px;
+	padding: 11px 16px;
+	border-bottom: 1px solid $consentaro-line;
+	font-size: 13px;
+	color: $consentaro-muted;
+}
+
+.consentaro-preview__stage {
+	position: relative;
+	overflow: hidden;
+	background: #eef1ef;
+
+	iframe {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		border: 0;
+		background: #fff;
+		transform-origin: top center;
+		pointer-events: none;
+	}
+}
+
+.consentaro-preview__wait {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	background: #eef1ef;
+}
+
+.consentaro-preview__failed { margin: 0; padding: 40px 24px; text-align: center; color: $consentaro-muted; }
+
+.consentaro-fieldset {
+	margin: 18px 0 0;
+	padding: 0;
+	border: 0;
+
+	legend { margin-bottom: 10px; padding: 0; font-size: 18px; font-weight: 700; }
+}
+
+.consentaro-looks { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.consentaro-looks__item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 46px;
+	padding: 0 16px 0 10px;
+	border: 2px solid $consentaro-line;
+	border-radius: 8px;
+	background: #fff;
+	font: inherit;
+	font-weight: 500;
+	color: $consentaro-ink;
+	cursor: pointer;
+
+	&:hover { border-color: #aebab5; }
+	&.is-active { border-color: $consentaro-teal; }
+}
+
+.consentaro-looks__swatch {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	box-sizing: border-box;
+	border: 1px solid #c7cfcb;
+	border-radius: 6px;
+
+	span { width: 12px; height: 12px; border-radius: 3px; }
+}
+
+.consentaro-found {
+	margin: 0;
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		gap: 14px;
+		margin: 0;
+		padding: 12px 0;
+		border-bottom: 1px solid $consentaro-line;
+		font-size: 15px;
+	}
+	li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+	li > :last-child { font-weight: 600; text-align: end; }
+}
+
+.consentaro-busy { display: flex; align-items: center; color: $consentaro-muted; }
+
+.consentaro-radio {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	font-size: 15px;
+
+	input { margin: 0; }
+}
+
+.consentaro-admin .components-button.consentaro-big {
+	justify-content: center;
+	width: 100%;
+	height: auto;
+	min-height: 54px;
+	font-size: 17px;
+}
+
+/* ---------- Home ---------- */
+
+.consentaro-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px 40px;
+	margin-bottom: 28px;
+	padding: 28px 32px;
+	border-radius: 14px;
+	background: $consentaro-teal-deep;
+	color: #fff;
+
+	> div { flex: 1 1 380px; min-width: 0; }
+	p { margin: 0; font-size: 16px; color: #dcefe9; }
+
+	.components-button {
+		min-height: 46px;
+		padding: 0 22px;
+		font-size: 15px;
+		background: #fff;
+		color: $consentaro-teal-deep;
+	}
+	.components-button:hover:not(:disabled) { background: #e7f4f0; color: $consentaro-teal-deep; }
+}
+
+.consentaro-hero + .consentaro-hint { margin: -12px 0 28px; }
+
+.consentaro-panel {
+	box-sizing: border-box;
+	padding: 24px 26px;
+	border: 1px solid $consentaro-line;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.consentaro-empty { margin: 24px 0; color: $consentaro-muted; }
+
+.consentaro-answers__totals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 44px;
+	margin: 18px 0;
+
+	strong {
+		display: block;
+		font-size: 30px;
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.consentaro-answers__name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: $consentaro-muted;
+
+	> span { width: 12px; height: 12px; border-radius: 3px; }
+}
+
+.consentaro-answers__bars {
+	display: flex;
+	gap: 8px;
+	height: 200px;
+	border-bottom: 1px solid $consentaro-line;
+
+	> div { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 2px; }
+	> div:hover { opacity: 0.8; }
+}
+
+.consentaro-answers__axis {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 8px;
+	font-size: 13px;
+	color: $consentaro-muted;
+}
+
+.consentaro-checks {
+	ul { margin: 0 0 18px; }
+
+	li {
+		display: flex;
+		gap: 12px;
+		margin: 0;
+		padding: 12px 0;
+		border-bottom: 1px solid $consentaro-line;
+	}
+	li > svg { flex: none; }
+	li strong { display: block; font-size: 15px; font-weight: 600; }
+	li span span { display: block; color: $consentaro-muted; }
+	li .consentaro-link { min-height: 28px; font-weight: 600; }
+}
+
+.consentaro-pro,
+.consentaro-ask {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px 32px;
+	padding: 22px 26px;
+	border-radius: 12px;
+	background: $consentaro-sand;
+	color: $consentaro-sand-ink;
+
+	> :first-child { flex: 1 1 380px; min-width: 0; }
+	h2 { margin-bottom: 4px; color: #3f2e04; overflow-wrap: anywhere; }
+	p { margin: 0; font-size: 15px; }
+}
+
+.consentaro-pro {
+	margin-top: 28px;
+
+	> :last-child { display: flex; align-items: center; gap: 20px; }
+	a, a:hover { font-size: 15px; font-weight: 600; color: #3f2e04; }
+	.consentaro-link { min-height: 44px; color: $consentaro-sand-ink; text-decoration: none; }
+}
+
+/* ---------- Services ---------- */
+
+.consentaro-ask {
+	margin-bottom: 22px;
+
+	.components-button { min-height: 44px; background: #3f2e04; color: #fff; }
+	.components-button:hover:not(:disabled) { background: #2b1f02; color: #fff; }
+	.components-button.is-quiet { background: transparent; box-shadow: inset 0 0 0 1px #8a6d1f; color: #3f2e04; }
+	.components-button.is-quiet:hover:not(:disabled) { background: rgba(63, 46, 4, 0.08); color: #3f2e04; }
+}
+
+.consentaro-ask__answers { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.consentaro-services {
+	margin-bottom: 26px;
+
+	h2 { margin-bottom: 2px; }
+
+	ul {
+		margin: 0;
+		padding: 0 20px;
+		border: 1px solid $consentaro-line;
+		border-radius: 12px;
+		background: #fff;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 20px;
+		margin: 0;
+		padding: 13px 0;
+	}
+	li + li { border-top: 1px solid $consentaro-line; }
+	li > strong { flex: 1 1 190px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+}
+
+.consentaro-services__sets { flex: 1 1 230px; min-width: 0; color: $consentaro-muted; overflow-wrap: anywhere; }
+.consentaro-services__state { flex: 0 0 165px; font-weight: 600; }
+.consentaro-services__pick { flex: 0 0 180px; box-sizing: border-box; color: $consentaro-muted; }
+.consentaro-admin select.consentaro-services__pick { min-height: 36px; border-color: #aebab5; border-radius: 8px; color: $consentaro-ink; }
+
+.consentaro-more {
+	margin-top: 28px;
+
+	summary { width: fit-content; padding: 10px 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+}
+
+/* ---------- Banner page ---------- */
+
+.consentaro-toggle {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 8px;
+	background: #e6ebe8;
+
+	button {
+		min-height: 32px;
+		padding: 0 12px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		font: inherit;
+		font-size: 13px;
+		color: $consentaro-muted;
+		cursor: pointer;
+	}
+	button[aria-pressed="true"] { background: #fff; font-weight: 600; color: $consentaro-ink; }
+}
+
+.consentaro-admin__card + .consentaro-admin__card { margin-top: 24px; }
+
+@media (max-width: 782px) {
+	.consentaro-admin { margin-left: -10px; }
+	.consentaro-main { padding: 22px 16px; }
+	.consentaro-head { padding: 12px 16px 0; }
+	.consentaro-head__nav { gap: 0 20px; }
+	.consentaro-admin h1 { font-size: 26px; }
+	.consentaro-hero { padding: 22px; }
+}
+
+.consentaro-admin .components-notice { align-items: center; margin: 0; border-radius: 8px; }
+.consentaro-admin .components-notice__content { margin: 0; }
+.consentaro-found + .consentaro-small { margin-top: 10px; }
+.consentaro-main > h1:only-of-type:not(:has(+ .consentaro-lead)) { margin-bottom: 20px; }
+.consentaro-admin input[type="radio"]:checked { border-color: $consentaro-teal; }
+.consentaro-guide__module, .consentaro-guide__nav, .consentaro-guide__hero, .consentaro-guide__plain { border-radius: 12px; }
