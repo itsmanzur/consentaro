@@ -305,10 +305,11 @@
 			return;
 		}
 		if (who.banner === false) {
+			// Reads the dialog, so before it goes.
+			if (who.defaults === 'granted') gtagUpdate(everything());
 			var links = document.querySelectorAll('#consentaro-banner,#consentaro-banner-modal,#consentaro-reopen,.consentaro-settings-link');
 			for (var i = 0; i < links.length; i++) links[i].parentNode.removeChild(links[i]);
 			root = modal = null;
-			if (who.defaults === 'granted') gtagUpdate(everything());
 			document.dispatchEvent(new CustomEvent('consentaro:open'));
 			return;
 		}

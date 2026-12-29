@@ -40,6 +40,7 @@ final class Scanner {
 	 * Hosts that commonly serve plain libraries, fonts, payments or spam
 	 * protection. They are not trackers worth asking the owner about.
 	 */
+	// phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Names to compare with; nothing is loaded from them.
 	private const QUIET_HOSTS = array(
 		'googleapis.com',
 		'gstatic.com',
@@ -64,6 +65,7 @@ final class Scanner {
 		'hcaptcha.com',
 		'recaptcha.net',
 	);
+	// phpcs:enable
 
 	/**
 	 * Container.

@@ -170,6 +170,16 @@ add_filter( 'consentaro_script_blocking_enabled', function ( bool $enabled ): bo
 } );
 ```
 
+### `consentaro_shared_pages`
+
+**File:** `src/Compatibility/SharedPage.php`
+
+Whether pages are built the same for every visitor (trackers held, banner hidden) while the browser asks the server who needs the banner. On by itself where a page cache is detected. Return `true` for a site behind a cache WordPress cannot see, such as a CDN that stores HTML.
+
+```php
+add_filter( 'consentaro_shared_pages', '__return_true' );
+```
+
 ### `consentaro_services`
 
 **File:** `src/Integration/Services.php`

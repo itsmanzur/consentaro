@@ -138,7 +138,7 @@ final class SharedPage {
 			}
 		}
 
-		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Other plugins' own actions.
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Other plugins' own actions.
 		foreach ( array( 'litespeed_purge_all', 'cache_enabler_clear_complete_cache', 'wpfc_clear_all_cache', 'breeze_clear_all_cache', 'wphb_clear_page_cache' ) as $action ) {
 			do_action( $action );
 		}

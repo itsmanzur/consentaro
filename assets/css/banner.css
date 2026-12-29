@@ -30,7 +30,7 @@
 .consentaro-banner__btn.consentaro-banner__btn--primary:hover,.consentaro-banner__btn.consentaro-banner__btn--reject:hover{filter:brightness(.92)}
 .consentaro-banner--equal .consentaro-banner__btn.consentaro-banner__btn--choose{background:transparent;color:var(--consentaro-text);text-decoration:underline;text-underline-offset:3px}
 .consentaro-banner__btn.consentaro-banner__btn--back{background:transparent;color:var(--consentaro-text);border:1px solid currentColor}
-.consentaro-banner__btn.consentaro-banner__btn:focus-visible,.consentaro-banner__list input:focus-visible,.consentaro-reopen.consentaro-reopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14231e}
+.consentaro-banner__btn.consentaro-banner__btn:focus-visible,.consentaro-reopen.consentaro-reopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14231e}
 
 .consentaro-banner__modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.4);align-items:center;justify-content:center;padding:16px}
 .consentaro-banner__modal.is-open{display:flex}
@@ -41,12 +41,21 @@
 .consentaro-banner__option{display:block;margin:0;font:inherit;color:inherit;cursor:pointer}
 .consentaro-banner__option strong,.consentaro-banner__option span{display:block}
 .consentaro-banner__option span{font-size:.93em;opacity:.78}
-.consentaro-banner__list input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--consentaro-btn-bg)}
+.consentaro-banner__option.consentaro-banner__option{font-weight:400;opacity:1}
+.consentaro-banner__option.consentaro-banner__option strong{font-weight:600}
+/* Some themes redraw every checkbox, tiny and pale. Keep the browser's own. */
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]{appearance:auto;-webkit-appearance:auto;flex:none;width:24px;min-width:24px;height:24px;margin:0;padding:0;border:revert;background:revert;box-shadow:none;accent-color:var(--consentaro-btn-bg)}
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]::before,.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]::after{content:none}
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14231e}
 .consentaro-banner__modal-actions{display:flex;flex-wrap:wrap;gap:10px}
 .consentaro-banner__modal-actions .consentaro-banner__btn--primary{flex:1 1 160px}
 
 .consentaro-reopen.consentaro-reopen{appearance:none;position:fixed;z-index:99990;left:16px;bottom:16px;margin:0;border:0;border-radius:24px;min-height:44px;padding:10px 18px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;text-transform:none;letter-spacing:normal;background:var(--consentaro-bg);color:var(--consentaro-text);box-shadow:0 4px 18px rgba(20,30,25,.26)}
 .consentaro-reopen.consentaro-reopen--right{left:auto;right:16px}
+/* Right-to-left themes keep their back-to-top button on the left. */
+[dir=rtl] .consentaro-reopen.consentaro-reopen:not(.consentaro-reopen--right){left:auto;right:16px}
+/* Storefront's shop bar covers the bottom of small screens. */
+@media(max-width:768px){body:has(.storefront-handheld-footer-bar) .consentaro-reopen.consentaro-reopen{bottom:82px}}
 
 @media(max-width:600px){
 #consentaro-banner:not(.consentaro-banner--modal){padding:10px}
@@ -55,6 +64,7 @@
 .consentaro-banner__buttons{width:100%;margin:0;align-items:stretch}
 .consentaro-banner__btn.consentaro-banner__btn{flex:1 1 130px}
 .consentaro-banner__btn.consentaro-banner__btn--choose{flex-basis:100%}
+.consentaro-banner__btn.consentaro-banner__btn--back{flex:0 1 auto}
 }
 @media print{#consentaro-banner,.consentaro-reopen{display:none!important}}
 
