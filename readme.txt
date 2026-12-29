@@ -2,9 +2,9 @@
 Contributors: itsmanzur, readscope
 Tags: consent mode, cookies, gdpr, woocommerce, privacy
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,10 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 
 == Changelog ==
 
+= 1.9.2 =
+* Fixed: on phones, and in the bottom-right and modal layouts, the banner no longer shows a tall empty gap below its text.
+* Tested with WordPress 7.2.
+
 = 1.9.1 =
 * Fixed: when a filter on the default consent states (for example from an add-on) started some visitors as "granted", their "Deny All" was saved as granted too. "Deny All" now always denies everything optional.
 * Added: `consentaro_cookie_domain` and `consentaro_cookie_expire_domains` filters, so a visitor's choice can be shared across subdomains.
@@ -265,6 +269,9 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 * React admin: Guide, General, and Design tabs
 
 == Upgrade Notice ==
+
+= 1.9.2 =
+Removes a tall empty gap in the banner on phones and in the bottom-right and modal layouts. Tested with WordPress 7.2.
 
 = 1.9.1 =
 Fixes "Deny All" being saved as granted when a filter changes the default consent states, for example Consentaro Pro opt-out regions.
