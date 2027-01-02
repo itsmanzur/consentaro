@@ -85,6 +85,11 @@ final class Settings {
 	 * admin sees the finished banner instead of having to find the menu.
 	 */
 	public function maybeRedirectAfterActivation(): void {
+		// WP-CLI runs admin_init too; leaving from there would end its command.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return;
+		}
+
 		if ( ! get_transient( 'consentaro_activation_redirect' ) ) {
 			return;
 		}

@@ -200,6 +200,7 @@ This service is provided by ip-api.com: [Terms of Service](https://ip-api.com/do
 * Fixed: behind a page cache, a page made for a visitor who needs no banner could be shown to visitors from Europe, without a banner and with trackers running. Pages are now safe to cache
 * Fixed: after a visitor accepts, held scripts start in the order the page had them
 * Fixed: the banner no longer takes keyboard focus when it does not cover the page
+* Fixed: the WP-CLI command that ran right after activating Consentaro could stop without doing anything
 * Changed: default button texts are now "Accept all", "Reject all" and "Choose what to allow". Texts you wrote yourself stay
 * Developers: new filters consentaro_services, consentaro_shared_pages, consentaro_scan_urls, consentaro_scan_quiet_hosts, consentaro_known_cookies and consentaro_pro_url
 
