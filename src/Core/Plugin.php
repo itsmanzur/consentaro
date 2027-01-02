@@ -27,11 +27,13 @@ use Consentaro\Consent\CookieStorage;
 use Consentaro\Consent\Diagnostics;
 use Consentaro\Frontend\Assets;
 use Consentaro\Frontend\Banner;
+use Consentaro\Integration\EmbedBlocker;
 use Consentaro\Integration\GeoLocation;
 use Consentaro\Integration\GTM;
 use Consentaro\Integration\ScriptBlocker;
 use Consentaro\Integration\WooCommerce;
 use Consentaro\Integration\WPConsentAPI;
+use Consentaro\Scanner\Scanner;
 
 /**
  * Singleton plugin orchestrator.
@@ -204,6 +206,20 @@ final class Plugin {
 				return new ScriptBlocker( $container );
 			}
 		);
+
+		$c->set(
+			'embed_blocker',
+			static function ( ServiceContainer $container ): EmbedBlocker {
+				return new EmbedBlocker( $container );
+			}
+		);
+
+		$c->set(
+			'scanner',
+			static function ( ServiceContainer $container ): Scanner {
+				return new Scanner( $container );
+			}
+		);
 	}
 
 	/**
@@ -218,6 +234,8 @@ final class Plugin {
 		$this->container->get( 'gtm' )->register();
 		$this->container->get( 'cache_plugins' )->register();
 		$this->container->get( 'script_blocker' )->register();
+		$this->container->get( 'embed_blocker' )->register();
+		$this->container->get( 'scanner' )->register();
 		$this->container->get( 'consent_log' )->register();
 		$this->container->get( 'preview' )->register();
 		( new WPConsentAPI( $this->container ) )->register();

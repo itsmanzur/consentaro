@@ -91,9 +91,9 @@ final class SettingsTest extends TestCase {
 
 		$banner = $this->settings()->getSettings()['banner'];
 
-		$this->assertSame( 'We use cookies to improve your experience and measure traffic.', $banner['text'] );
-		$this->assertSame( 'Accept All', $banner['label_accept'] );
-		$this->assertSame( 'Deny All', $banner['label_deny'] );
+		$this->assertSame( Settings::defaultBannerText(), $banner['text'] );
+		$this->assertSame( 'Accept all', $banner['label_accept'] );
+		$this->assertSame( 'Reject all', $banner['label_deny'] );
 	}
 
 	public function test_gtm_id_must_be_4_to_10_alphanumerics(): void {

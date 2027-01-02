@@ -42,6 +42,7 @@ final class CachePlugins {
 	 * Register cache-compat hooks.
 	 */
 	public function register(): void {
+		SharedPage::register();
 		$this->registerWpRocket();
 		$this->registerLiteSpeed();
 		$this->registerW3TotalCache();
@@ -88,6 +89,10 @@ final class CachePlugins {
 	 * @return array<int, string>
 	 */
 	public function addDynamicCookie( array $cookies ): array {
+		if ( SharedPage::enabled() ) {
+			return $cookies; // The page is the same with and without a choice.
+		}
+
 		$name = ConsentManager::COOKIE_NAME;
 		if ( ! in_array( $name, $cookies, true ) ) {
 			$cookies[] = $name;
@@ -122,6 +127,10 @@ final class CachePlugins {
 	 * @return array<string, mixed>
 	 */
 	public function addW3tcCookieGroup( array $groups ): array {
+		if ( SharedPage::enabled() ) {
+			return $groups;
+		}
+
 		$groups['consentaro'] = array(
 			'enabled' => true,
 			'cache'   => true,
@@ -200,6 +209,8 @@ final class CachePlugins {
 			'data-consentaro-src',
 			'consentaroAPI',
 			'consentaroGTM',
+			'consentaroWoo',
+			'consentaroWPConsent',
 		);
 	}
 
@@ -208,6 +219,10 @@ final class CachePlugins {
 	 */
 	private function shouldBypassCache(): bool {
 		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return false;
+		}
+
+		if ( SharedPage::isActive() ) {
 			return false;
 		}
 

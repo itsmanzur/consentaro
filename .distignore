@@ -5,6 +5,7 @@
 .gitattributes
 .wp-env.json
 .distignore
+.wordpress-org
 .editorconfig
 .eslintrc
 .eslintrc.js

@@ -75,6 +75,12 @@ final class TrackerSignatures {
 			'criteo.com'                 => 'marketing',
 			'taboola.com'                => 'marketing',
 			'outbrain.com'               => 'marketing',
+			'klaviyo.com'                => 'marketing',
+			'js.hs-scripts.com'          => 'marketing',
+			'js.hs-analytics.net'        => 'marketing',
+			'js.hsadspixel.net'          => 'marketing',
+			'chimpstatic.com'            => 'marketing',
+			'omnisnippet1.com'           => 'marketing',
 
 			// Personalization / chat-embed style widgets that set preference cookies.
 			'intercom.io'                => 'personalization',
@@ -111,6 +117,8 @@ final class TrackerSignatures {
 			'twq('        => 'marketing',
 			'_linkedin_partner_id' => 'marketing',
 			'pintrk('     => 'marketing',
+			'_learnq'     => 'marketing',
+			'_hsq'        => 'marketing',
 			'_hjSettings' => 'analytics',
 			'mixpanel.init(' => 'analytics',
 			'amplitude.getInstance(' => 'analytics',
@@ -159,15 +167,16 @@ final class TrackerSignatures {
 	 * @param string                $content    Inline script body.
 	 * @param string                $identifier Fingerprint identifier (e.g. "inline:abc123").
 	 * @param array<string, string> $overrides  Site-specific identifier => category overrides.
+	 * @param array<string, string> $content_overrides Content fragment => category the owner chose for that service.
 	 */
-	public static function categoryForContent( string $content, string $identifier, array $overrides = array() ): string {
+	public static function categoryForContent( string $content, string $identifier, array $overrides = array(), array $content_overrides = array() ): string {
 		foreach ( $overrides as $needle => $category ) {
 			if ( '' !== $needle && false !== strpos( $identifier, $needle ) && self::isValidCategory( $category ) ) {
 				return $category;
 			}
 		}
 
-		foreach ( self::contentSignatures() as $needle => $category ) {
+		foreach ( $content_overrides + self::contentSignatures() as $needle => $category ) {
 			if ( false !== strpos( $content, $needle ) ) {
 				return $category;
 			}

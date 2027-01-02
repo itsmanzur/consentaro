@@ -12,34 +12,10 @@ import { useCallback, useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import InsightsChart from './InsightsChart';
+import { SERIES, percentSplit } from './answers';
 
 const RANGE_OPTIONS = [ 7, 30, 90 ];
-const SPLIT_COLORS = {
-	accepted: '#0E7C66',
-	denied: '#d9776f',
-	customized: '#F5B942',
-};
-
 const admin = window.consentaroAdmin || {};
-
-// Integer percentages that always add up to 100 (largest-remainder method),
-// so the split row can't show 99% or 101% from rounding.
-const percentSplit = ( counts ) => {
-	const total = counts.reduce( ( a, b ) => a + b, 0 );
-	if ( total === 0 ) {
-		return counts.map( () => 0 );
-	}
-	const raw = counts.map( ( c ) => ( c / total ) * 100 );
-	const floors = raw.map( Math.floor );
-	let remainder = 100 - floors.reduce( ( a, b ) => a + b, 0 );
-	const order = raw
-		.map( ( value, index ) => ( { index, frac: value - Math.floor( value ) } ) )
-		.sort( ( a, b ) => b.frac - a.frac );
-	for ( let i = 0; remainder > 0 && i < order.length; i++, remainder-- ) {
-		floors[ order[ i ].index ] += 1;
-	}
-	return floors;
-};
 
 const SummaryCard = ( { label, value, empty } ) => (
 	<div className="consentaro-insights__summary-card">
@@ -58,12 +34,9 @@ const SummaryCard = ( { label, value, empty } ) => (
 );
 
 const SplitRow = ( { totals, grandTotal } ) => {
-	const keys = [ 'accepted', 'denied', 'customized' ];
-	const labels = {
-		accepted: __( 'Accepted', 'consentaro' ),
-		denied: __( 'Denied', 'consentaro' ),
-		customized: __( 'Customized', 'consentaro' ),
-	};
+	const keys = SERIES.map( ( s ) => s.key );
+	const labels = Object.fromEntries( SERIES.map( ( s ) => [ s.key, s.label ] ) );
+	const SPLIT_COLORS = Object.fromEntries( SERIES.map( ( s ) => [ s.key, s.color ] ) );
 	const percents = percentSplit( keys.map( ( k ) => totals[ k ] ) );
 
 	return (
@@ -155,9 +128,9 @@ const InsightsTab = () => {
 	return (
 		<Card className="consentaro-admin__card">
 			<CardHeader>
-				<strong>{ __( 'Insights', 'consentaro' ) }</strong>
+				<strong>{ __( 'Answers per day', 'consentaro' ) }</strong>
 				<span className="consentaro-admin__card-sub">
-					{ __( 'Anonymous daily consent-decision counts', 'consentaro' ) }
+					{ __( 'Anonymous counts', 'consentaro' ) }
 				</span>
 			</CardHeader>
 			<CardBody>
@@ -169,7 +142,7 @@ const InsightsTab = () => {
 									'consentaro'
 							  )
 							: __(
-									'Only anonymous daily counts are stored — no visitor data, IP addresses, or individual records.',
+									'Only daily counts are stored: no visitor data, IP addresses or individual records.',
 									'consentaro'
 							  ) }{ ' ' }
 						{ logLink }

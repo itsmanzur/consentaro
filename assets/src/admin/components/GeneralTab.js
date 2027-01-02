@@ -4,14 +4,10 @@ import {
 	CardHeader,
 	ToggleControl,
 	TextControl,
-	RangeControl,
-	Button,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
-import { useState, useEffect } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
-import SetupChecklist from './SetupChecklist';
+import { useGeo, countryName } from './geo';
 import ConsentModeCard from './ConsentModeCard';
 
 // Mirrors Settings::GTM_PATTERN on the server.
@@ -46,7 +42,7 @@ const GeoStatus = ( { geo, geoEnabled } ) => {
 				'Your location: %s (EU/EEA) — visitors from here see the banner.',
 				'consentaro'
 			),
-			geo.country
+			countryName( geo.country )
 		);
 	} else {
 		message = sprintf(
@@ -55,7 +51,7 @@ const GeoStatus = ( { geo, geoEnabled } ) => {
 				'Your location: %s (outside the EU/EEA) — the banner is hidden for visitors from here.',
 				'consentaro'
 			),
-			geo.country
+			countryName( geo.country )
 		);
 	}
 
@@ -76,64 +72,20 @@ const GeoStatus = ( { geo, geoEnabled } ) => {
 	);
 };
 
-const GeneralTab = ( {
-	form,
-	setup,
-	onChange,
-	onGoToTab,
-	onSkipGtm,
-	onConfirmText,
-	onMarkTested,
-} ) => {
-	const [ geo, setGeo ] = useState( null );
-
-	useEffect( () => {
-		apiFetch( { path: '/consentaro/v1/geo-check' } )
-			.then( setGeo )
-			.catch( () => setGeo( null ) );
-	}, [] );
+const GeneralTab = ( { form, onChange } ) => {
+	const geo = useGeo();
 
 	const gtmId = form.gtm_id || '';
 	const gtmState =
 		gtmId === '' ? 'empty' : GTM_ID_PATTERN.test( gtmId ) ? 'valid' : 'invalid';
 
-	const exportCsv = async () => {
-		try {
-			const response = await apiFetch( {
-				path: '/consentaro/v1/consent-log/export',
-				parse: false,
-			} );
-			const text = await response.text();
-			const blob = new Blob( [ text ], { type: 'text/csv' } );
-			const url = window.URL.createObjectURL( blob );
-			const link = document.createElement( 'a' );
-			link.href = url;
-			link.download = 'consentaro-consent-log.csv';
-			document.body.appendChild( link );
-			link.click();
-			document.body.removeChild( link );
-			window.URL.revokeObjectURL( url );
-		} catch ( e ) {
-			// Silent — a failed export isn't worth a blocking error state here.
-		}
-	};
-
 	return (
 		<VStack spacing={ 4 }>
-			<SetupChecklist
-				setup={ setup }
-				homeUrl={ admin.homeUrl }
-				onGoToTab={ onGoToTab }
-				onSkipGtm={ onSkipGtm }
-				onConfirmText={ onConfirmText }
-				onMarkTested={ onMarkTested }
-			/>
-
 			<Card className="consentaro-admin__card">
 				<CardHeader>
-					<strong>{ __( 'Setup', 'consentaro' ) }</strong>
+					<strong>{ __( 'General', 'consentaro' ) }</strong>
 					<span className="consentaro-admin__card-sub">
-						{ __( 'Core options for Consent Mode & GTM', 'consentaro' ) }
+						{ __( 'On or off, Tag Manager, and who sees the banner', 'consentaro' ) }
 					</span>
 				</CardHeader>
 				<CardBody>
@@ -183,9 +135,9 @@ const GeneralTab = ( {
 
 						<div className="consentaro-admin__section">
 							<ToggleControl
-								label={ __( 'Geo-based banner (EU/EEA)', 'consentaro' ) }
+								label={ __( 'Show the banner only in Europe, the UK and Switzerland', 'consentaro' ) }
 								help={ __(
-									'Show banner only for EU visitors when enabled.',
+									'When off, every visitor sees it. Other countries have consent rules too, so choose what fits your visitors.',
 									'consentaro'
 								) }
 								checked={ !! form.geo_enabled }
@@ -214,65 +166,6 @@ const GeneralTab = ( {
 								</div>
 							) }
 							<GeoStatus geo={ geo } geoEnabled={ !! form.geo_enabled } />
-						</div>
-
-						<div className="consentaro-admin__section">
-							<ToggleControl
-								label={ __(
-									'Keep a log of consent decisions',
-									'consentaro'
-								) }
-								help={ __(
-									'Off by default. When on, each Accept/Deny/Customize decision is stored with a timestamp, the categories chosen, and a random non-identifying token — never an IP address, user agent, or other personal identifier. Useful as GDPR “proof of consent.”',
-									'consentaro'
-								) }
-								checked={ !! form.consent_log_enabled }
-								onChange={ ( consent_log_enabled ) =>
-									onChange( 'consent_log_enabled', consent_log_enabled )
-								}
-								__nextHasNoMarginBottom
-							/>
-							{ !! form.consent_log_enabled && (
-								<div className="consentaro-admin__field consentaro-admin__field--indent">
-									<div className="consentaro-admin__field consentaro-admin__field--narrow">
-										<RangeControl
-											label={ __(
-												'Keep records for (months)',
-												'consentaro'
-											) }
-											value={ form.consent_expiry_months ?? 12 }
-											onChange={ ( consent_expiry_months ) =>
-												onChange(
-													'consent_expiry_months',
-													consent_expiry_months
-												)
-											}
-											min={ 1 }
-											max={ 24 }
-											__nextHasNoMarginBottom
-										/>
-									</div>
-									{ admin.consentLogUrl ? (
-										<a
-											className="components-button is-secondary"
-											href={ admin.consentLogUrl }
-										>
-											{ __(
-												'Open Consent Log (export CSV there) →',
-												'consentaro'
-											) }
-										</a>
-									) : (
-										<Button
-											variant="secondary"
-											onClick={ exportCsv }
-											__next40pxDefaultSize
-										>
-											{ __( 'Export CSV', 'consentaro' ) }
-										</Button>
-									) }
-								</div>
-							) }
 						</div>
 					</VStack>
 				</CardBody>

@@ -1,44 +1,74 @@
-#consentaro-banner{--consentaro-bg:#fff;--consentaro-text:#1a1a1a;--consentaro-btn-bg:#0E7C66;--consentaro-btn-text:#fff;--consentaro-btn-secondary-bg:#f0f0f1;--consentaro-btn-secondary-text:#1a1a1a;--consentaro-radius:8px;--consentaro-btn-radius:4px;--consentaro-btn-direction:row;--consentaro-btn-justify:flex-start;--consentaro-btn-margin:0;--consentaro-font-size:13px;position:fixed;z-index:99999;left:0;right:0;padding:12px;pointer-events:none;font-family:system-ui,sans-serif;line-height:1.45;font-size:var(--consentaro-font-size);color:var(--consentaro-text)}
+/* Colours and sizes come from the settings as inline variables on each root element. */
+#consentaro-banner,.consentaro-banner__modal,.consentaro-reopen{--consentaro-bg:#fff;--consentaro-text:#14231e;--consentaro-btn-bg:#0E7C66;--consentaro-btn-text:#fff;--consentaro-btn-secondary-bg:#f0f0f1;--consentaro-btn-secondary-text:#1a1a1a;--consentaro-radius:16px;--consentaro-btn-radius:8px;--consentaro-btn-direction:row;--consentaro-btn-justify:flex-start;--consentaro-btn-margin:0;--consentaro-font-size:15px;box-sizing:border-box;font-family:inherit;line-height:1.5;letter-spacing:normal;text-align:start;font-size:var(--consentaro-font-size)}
+#consentaro-banner *,.consentaro-banner__modal *{box-sizing:border-box}
+#consentaro-banner[hidden],#consentaro-banner [hidden],.consentaro-reopen[hidden]{display:none!important}
+
+#consentaro-banner{position:fixed;z-index:99999;left:0;right:0;padding:16px;pointer-events:none;color:var(--consentaro-text)}
 #consentaro-banner.consentaro-banner--bottom{bottom:0}
 #consentaro-banner.consentaro-banner--top{top:0}
-#consentaro-banner.consentaro-banner--bottom-right{left:auto;right:12px;bottom:12px;padding:0;max-width:360px}
-#consentaro-banner.consentaro-banner--modal{inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:16px}
-.consentaro-banner__panel{pointer-events:auto;background:var(--consentaro-bg);color:var(--consentaro-text);border-radius:var(--consentaro-radius);box-shadow:0 -2px 16px rgba(0,0,0,.12);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:1100px;margin:0 auto}
-.consentaro-banner--bottom-right .consentaro-banner__panel,.consentaro-banner--modal .consentaro-banner__panel{margin:0;max-width:400px;flex-direction:column;align-items:stretch}
-.consentaro-banner__text{margin:0;flex:0 1 220px}
-/* In a column layout the 220px above would be a height, leaving a tall gap. */
-.consentaro-banner--bottom-right .consentaro-banner__text,.consentaro-banner--modal .consentaro-banner__text{flex:0 0 auto}
-.consentaro-banner__buttons{display:flex;flex-wrap:wrap;gap:8px;flex-direction:var(--consentaro-btn-direction);justify-content:var(--consentaro-btn-justify);align-items:var(--consentaro-btn-justify);margin:var(--consentaro-btn-margin)}
-.consentaro-banner__btn{border:0;border-radius:var(--consentaro-btn-radius);padding:10px 14px;cursor:pointer;font:inherit;font-weight:600}
-.consentaro-banner__btn--primary{background:var(--consentaro-btn-bg);color:var(--consentaro-btn-text)}
-.consentaro-banner__btn--ghost{background:var(--consentaro-btn-secondary-bg);color:var(--consentaro-btn-secondary-text)}
+#consentaro-banner.consentaro-banner--bottom-left{right:auto;bottom:0;width:min(472px,100%)}
+#consentaro-banner.consentaro-banner--bottom-right{left:auto;bottom:0;width:min(472px,100%)}
+#consentaro-banner.consentaro-banner--modal{inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);pointer-events:auto}
+
+.consentaro-banner__panel{pointer-events:auto;background:var(--consentaro-bg);color:var(--consentaro-text);border-radius:var(--consentaro-radius);box-shadow:0 14px 44px rgba(20,30,25,.24);padding:18px 24px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;max-width:1180px;margin:0 auto}
+.consentaro-banner__body{flex:1 1 340px;min-width:0}
+#consentaro-banner .consentaro-banner__title{margin:0 0 6px;font-size:1.25em;font-weight:700;line-height:1.3;color:inherit}
+#consentaro-banner .consentaro-banner__text{margin:0;font-size:1em;line-height:1.5;color:inherit}
+#consentaro-banner .consentaro-banner__link{color:inherit;text-decoration:underline}
+.consentaro-banner__buttons{display:flex;flex-wrap:wrap;gap:10px;flex-direction:var(--consentaro-btn-direction);justify-content:var(--consentaro-btn-justify);align-items:var(--consentaro-btn-justify);margin:var(--consentaro-btn-margin)}
+
+/* Card positions: one column, answers side by side, "choose" underneath. */
+.consentaro-banner--bottom-left .consentaro-banner__panel,.consentaro-banner--bottom-right .consentaro-banner__panel,.consentaro-banner--modal .consentaro-banner__panel{flex-direction:column;align-items:stretch;gap:18px;padding:24px;margin:0;max-width:440px}
+.consentaro-banner--bottom-left .consentaro-banner__body,.consentaro-banner--bottom-right .consentaro-banner__body,.consentaro-banner--modal .consentaro-banner__body{flex:0 0 auto}
+.consentaro-banner--bottom-left .consentaro-banner__buttons,.consentaro-banner--bottom-right .consentaro-banner__buttons,.consentaro-banner--modal .consentaro-banner__buttons{margin:0;align-items:stretch}
+.consentaro-banner--bottom-left .consentaro-banner__btn,.consentaro-banner--bottom-right .consentaro-banner__btn,.consentaro-banner--modal .consentaro-banner__btn{flex:1 1 130px}
+.consentaro-banner--bottom-left .consentaro-banner__btn--choose,.consentaro-banner--bottom-right .consentaro-banner__btn--choose,.consentaro-banner--modal .consentaro-banner__btn--choose{flex-basis:100%}
+
+/* Two classes, so theme button styles do not leak in. */
+.consentaro-banner__btn.consentaro-banner__btn{appearance:none;margin:0;border:0;border-radius:var(--consentaro-btn-radius);min-height:46px;padding:10px 20px;cursor:pointer;font:inherit;font-weight:600;line-height:1.3;text-transform:none;letter-spacing:normal;text-decoration:none;box-shadow:none;background:var(--consentaro-btn-secondary-bg);color:var(--consentaro-btn-secondary-text)}
+.consentaro-banner__btn.consentaro-banner__btn--primary,.consentaro-banner--equal .consentaro-banner__btn.consentaro-banner__btn--reject{background:var(--consentaro-btn-bg);color:var(--consentaro-btn-text)}
+.consentaro-banner__btn.consentaro-banner__btn--primary:hover,.consentaro-banner__btn.consentaro-banner__btn--reject:hover{filter:brightness(.92)}
+.consentaro-banner--equal .consentaro-banner__btn.consentaro-banner__btn--choose{background:transparent;color:var(--consentaro-text);text-decoration:underline;text-underline-offset:3px}
+.consentaro-banner__btn.consentaro-banner__btn--back{background:transparent;color:var(--consentaro-text);border:1px solid currentColor}
+.consentaro-banner__btn.consentaro-banner__btn:focus-visible,.consentaro-reopen.consentaro-reopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14231e}
+
 .consentaro-banner__modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.4);align-items:center;justify-content:center;padding:16px}
 .consentaro-banner__modal.is-open{display:flex}
-.consentaro-banner__modal{--consentaro-bg:#fff;--consentaro-text:#1a1a1a;--consentaro-btn-bg:#0E7C66;--consentaro-btn-text:#fff;--consentaro-btn-secondary-bg:#f0f0f1;--consentaro-btn-secondary-text:#1a1a1a;--consentaro-radius:8px;--consentaro-btn-radius:4px;--consentaro-font-size:13px;font-family:system-ui,sans-serif;line-height:1.45}
-.consentaro-banner__modal-card{background:var(--consentaro-bg);color:var(--consentaro-text);border-radius:var(--consentaro-radius);padding:20px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.2);font-size:var(--consentaro-font-size)}
-.consentaro-banner__link{color:inherit;text-decoration:underline}
-.consentaro-banner__modal-card h2{margin:0 0 12px;font-size:18px}
-.consentaro-banner__list{list-style:none;margin:0 0 16px;padding:0}
-.consentaro-banner__list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.28);font-size:inherit}
-.consentaro-banner__modal-actions{display:flex;gap:8px;justify-content:flex-end}
-@media(max-width:600px){.consentaro-banner__panel{flex-direction:column;align-items:stretch}.consentaro-banner__text{flex:0 0 auto}.consentaro-banner__buttons{width:100%}.consentaro-banner__btn{flex:1}}
-.consentaro-banner__btn:focus-visible,.consentaro-banner__list input:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #2FD9AE}
+.consentaro-banner__modal-card{background:var(--consentaro-bg);color:var(--consentaro-text);border-radius:var(--consentaro-radius);padding:26px;max-width:480px;width:100%;max-height:100%;overflow:auto;box-shadow:0 18px 50px rgba(20,30,25,.28)}
+.consentaro-banner__modal-card h2{margin:0 0 14px;font-size:1.35em;font-weight:700;line-height:1.3;color:inherit;font-family:inherit}
+.consentaro-banner__list{list-style:none;margin:0 0 18px;padding:0}
+.consentaro-banner__list li{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0;padding:14px 0;border-top:1px solid rgba(128,128,128,.28)}
+.consentaro-banner__option{display:block;margin:0;font:inherit;color:inherit;cursor:pointer}
+.consentaro-banner__option strong,.consentaro-banner__option span{display:block}
+.consentaro-banner__option span{font-size:.93em;opacity:.78}
+.consentaro-banner__option.consentaro-banner__option{font-weight:400;opacity:1}
+.consentaro-banner__option.consentaro-banner__option strong{font-weight:600}
+/* Some themes redraw every checkbox, tiny and pale. Keep the browser's own. */
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]{appearance:auto;-webkit-appearance:auto;flex:none;width:24px;min-width:24px;height:24px;margin:0;padding:0;border:revert;background:revert;box-shadow:none;accent-color:var(--consentaro-btn-bg)}
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]::before,.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]::after{content:none}
+.consentaro-banner__modal .consentaro-banner__list input[type=checkbox]:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14231e}
+.consentaro-banner__modal-actions{display:flex;flex-wrap:wrap;gap:10px}
+.consentaro-banner__modal-actions .consentaro-banner__btn--primary{flex:1 1 160px}
+
+.consentaro-reopen.consentaro-reopen{appearance:none;position:fixed;z-index:99990;left:16px;bottom:16px;margin:0;border:0;border-radius:24px;min-height:44px;padding:10px 18px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;text-transform:none;letter-spacing:normal;background:var(--consentaro-bg);color:var(--consentaro-text);box-shadow:0 4px 18px rgba(20,30,25,.26)}
+.consentaro-reopen.consentaro-reopen--right{left:auto;right:16px}
+/* Right-to-left themes keep their back-to-top button on the left. */
+[dir=rtl] .consentaro-reopen.consentaro-reopen:not(.consentaro-reopen--right){left:auto;right:16px}
+/* Storefront's shop bar covers the bottom of small screens. */
+@media(max-width:768px){body:has(.storefront-handheld-footer-bar) .consentaro-reopen.consentaro-reopen{bottom:82px}}
+
+@media(max-width:600px){
+#consentaro-banner:not(.consentaro-banner--modal){padding:10px}
+.consentaro-banner__panel{flex-direction:column;align-items:stretch;padding:18px;gap:14px}
+.consentaro-banner__body{flex:0 0 auto}
+.consentaro-banner__buttons{width:100%;margin:0;align-items:stretch}
+.consentaro-banner__btn.consentaro-banner__btn{flex:1 1 130px}
+.consentaro-banner__btn.consentaro-banner__btn--choose{flex-basis:100%}
+.consentaro-banner__btn.consentaro-banner__btn--back{flex:0 1 auto}
+}
+@media print{#consentaro-banner,.consentaro-reopen{display:none!important}}
 
 /* [consentaro_settings] link */
-.consentaro-settings-link {
-	background: none;
-	border: 0;
-	padding: 0;
-	margin: 0;
-	font: inherit;
-	color: inherit;
-	text-decoration: underline;
-	cursor: pointer;
-}
-.consentaro-settings-link:hover {
-	text-decoration: none;
-}
-.consentaro-settings-link:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
-}
+.consentaro-settings-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.consentaro-settings-link:hover{text-decoration:none}
+.consentaro-settings-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}

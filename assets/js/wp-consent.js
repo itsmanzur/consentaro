@@ -46,6 +46,16 @@
 		apply(map(e.detail || {}), false);
 	});
 
+	// A shared (cached) page: banner.js found out that this visitor still has to choose ...
+	document.addEventListener('consentaro:undecided', function () {
+		apply(page.categories, true);
+	});
+	// ... or needs no banner, so compatible plugins are not held back either.
+	document.addEventListener('consentaro:open', function () {
+		window.wp_consent_type = 'optout';
+		document.dispatchEvent(new CustomEvent('wp_consent_type_defined'));
+	});
+
 	function onLoad() {
 		if (page.mode === 'sync') {
 			apply(page.categories, false);

@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Consentaro\Consent\ConsentMode;
 use Consentaro\Core\ServiceContainer;
+use Consentaro\Frontend\Banner;
+use Consentaro\Integration\EmbedBlocker;
+use Consentaro\Integration\Services;
 use Consentaro\Integration\TrackerSignatures;
 
 /**
@@ -78,10 +81,15 @@ final class Settings {
 	}
 
 	/**
-	 * One-time redirect to the Guide screen right after activation, so a new
-	 * admin lands on the walkthrough instead of having to find the menu.
+	 * One-time redirect to the first screen right after activation, so a new
+	 * admin sees the finished banner instead of having to find the menu.
 	 */
 	public function maybeRedirectAfterActivation(): void {
+		// WP-CLI runs admin_init too; leaving from there would end its command.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return;
+		}
+
 		if ( ! get_transient( 'consentaro_activation_redirect' ) ) {
 			return;
 		}
@@ -119,7 +127,7 @@ final class Settings {
 			return;
 		}
 
-		echo '<div class="wrap"><div id="consentaro-admin"></div></div>';
+		echo '<div id="consentaro-admin"></div>';
 	}
 
 	/**
@@ -188,8 +196,30 @@ final class Settings {
 					'label_deny'      => self::defaultLabel( 'deny' ),
 					'label_customize' => self::defaultLabel( 'customize' ),
 				),
+				'freshBanner'    => self::freshBanner(),
+				'themeColors'    => ThemeColors::detect(),
+				'categories'     => Services::categoryLabels(),
+				'embedsInPro'    => EmbedBlocker::handledByPro(),
+				'proUrl'         => self::proUrl(),
 			)
 		);
+	}
+
+	/**
+	 * Page that describes Consentaro Pro. Home shows its (dismissible) card
+	 * only when there is such a page and Pro is not already installed.
+	 */
+	private static function proUrl(): string {
+		if ( defined( 'CONSENTARO_PRO_VERSION' ) ) {
+			return '';
+		}
+
+		/**
+		 * Filters the address of the Consentaro Pro page. Empty hides the card.
+		 *
+		 * @param string $url URL.
+		 */
+		return esc_url_raw( (string) apply_filters( 'consentaro_pro_url', '' ) );
 	}
 
 	/**
@@ -244,8 +274,14 @@ final class Settings {
 			'banner_confirmed' => false,
 			'setup_tested'     => false,
 			'setup_complete'   => false,
+			'service_choices'  => array(),
+			'welcome_done'     => true,
+			'pro_card_hidden'  => false,
 			'banner'           => array(
 				'position'           => 'bottom',
+				'title'              => '',
+				'equal_buttons'      => false,
+				'reopen_button'      => false,
 				'text'               => self::defaultBannerText(),
 				'privacy_page_id'    => 0,
 				'privacy_url'        => '',
@@ -271,9 +307,18 @@ final class Settings {
 			$stored = array();
 		}
 
+		// Nothing saved yet: the look and first-run state of a new install.
+		// A site that saved settings under an earlier version keeps its look;
+		// Home offers the newer options instead of switching them on silently.
+		if ( empty( $stored ) ) {
+			$defaults['welcome_done'] = false;
+			$defaults['banner']       = array_merge( $defaults['banner'], self::freshBanner() );
+		}
+
 		$merged                    = array_merge( $defaults, $stored );
 		$merged['banner']          = array_merge( $defaults['banner'], is_array( $stored['banner'] ?? null ) ? $stored['banner'] : array() );
 		$merged['script_overrides'] = is_array( $merged['script_overrides'] ?? null ) ? $merged['script_overrides'] : array();
+		$merged['service_choices']  = is_array( $merged['service_choices'] ?? null ) ? $merged['service_choices'] : array();
 
 		// Anything but the literal 'regional' (or a bad wait value) falls back to the safe default.
 		$merged['consent_default_mode'] = ConsentMode::MODE_REGIONAL === $merged['consent_default_mode'] ? ConsentMode::MODE_REGIONAL : ConsentMode::MODE_DENIED;
@@ -298,7 +343,33 @@ final class Settings {
 	 * Default banner copy (also what the frontend falls back to).
 	 */
 	public static function defaultBannerText(): string {
-		return __( 'We use cookies to improve your experience and measure traffic.', 'consentaro' );
+		return __( 'We would like to use cookies to measure visits and show relevant ads. The site works either way.', 'consentaro' );
+	}
+
+	/**
+	 * Banner settings of a new install: a card with a heading, two equal
+	 * buttons and a way back. Copy is left out so it stays translatable.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function freshBanner(): array {
+		return array(
+			'position'           => 'bottom-left',
+			'title'              => __( 'Your choice about cookies', 'consentaro' ),
+			'equal_buttons'      => true,
+			'reopen_button'      => true,
+			'bg'                 => '#ffffff',
+			'text_color'         => '#14231e',
+			'btn_primary_bg'     => '#0E7C66',
+			'btn_primary_text'   => '#ffffff',
+			'btn_secondary_bg'   => '#0E7C66',
+			'btn_secondary_text' => '#ffffff',
+			'border_radius'      => 16,
+			'btn_border_radius'  => 8,
+			'btn_layout'         => 'inline',
+			'btn_align'          => 'left',
+			'font_size'          => 15,
+		);
 	}
 
 	/**
@@ -309,11 +380,11 @@ final class Settings {
 	public static function defaultLabel( string $key ): string {
 		switch ( $key ) {
 			case 'deny':
-				return __( 'Deny All', 'consentaro' );
+				return __( 'Reject all', 'consentaro' );
 			case 'customize':
-				return __( 'Customize', 'consentaro' );
+				return __( 'Choose what to allow', 'consentaro' );
 			default:
-				return __( 'Accept All', 'consentaro' );
+				return __( 'Accept all', 'consentaro' );
 		}
 	}
 
@@ -434,6 +505,12 @@ final class Settings {
 			}
 			$current['script_overrides'] = $clean_overrides;
 		}
+		if ( isset( $data['service_choices'] ) && is_array( $data['service_choices'] ) ) {
+			$current['service_choices'] = Services::sanitizeChoices( $data['service_choices'] );
+			foreach ( array_diff( array_map( 'strval', array_keys( $data['service_choices'] ) ), array_keys( $current['service_choices'] ) ) as $bad ) {
+				$rejected[] = 'service_choices.' . sanitize_key( $bad );
+			}
+		}
 		if ( isset( $data['gtm_id'] ) ) {
 			$gtm = strtoupper( sanitize_text_field( (string) $data['gtm_id'] ) );
 			if ( '' === $gtm || preg_match( self::GTM_PATTERN, $gtm ) ) {
@@ -442,7 +519,7 @@ final class Settings {
 				$rejected[] = 'gtm_id';
 			}
 		}
-		foreach ( array( 'gtm_skipped', 'banner_confirmed', 'setup_tested' ) as $flag ) {
+		foreach ( array( 'gtm_skipped', 'banner_confirmed', 'setup_tested', 'welcome_done', 'pro_card_hidden' ) as $flag ) {
 			if ( isset( $data[ $flag ] ) ) {
 				$current[ $flag ] = (bool) $data[ $flag ];
 			}
@@ -451,7 +528,7 @@ final class Settings {
 			$banner = $data['banner'];
 			if ( isset( $banner['position'] ) ) {
 				$pos = sanitize_key( (string) $banner['position'] );
-				if ( in_array( $pos, array( 'bottom', 'top', 'bottom-right', 'modal' ), true ) ) {
+				if ( in_array( $pos, Banner::POSITIONS, true ) ) {
 					$current['banner']['position'] = $pos;
 				} else {
 					$rejected[] = 'banner.position';
@@ -460,6 +537,16 @@ final class Settings {
 			if ( isset( $banner['text'] ) ) {
 				$current['banner']['text'] = sanitize_text_field( (string) $banner['text'] );
 				$this->registerTranslatableStrings( $current['banner']['text'] );
+			}
+
+			if ( isset( $banner['title'] ) ) {
+				$title                      = trim( sanitize_text_field( (string) $banner['title'] ) );
+				$current['banner']['title'] = function_exists( 'mb_substr' ) ? mb_substr( $title, 0, 80 ) : substr( $title, 0, 80 );
+			}
+			foreach ( array( 'equal_buttons', 'reopen_button' ) as $switch ) {
+				if ( isset( $banner[ $switch ] ) ) {
+					$current['banner'][ $switch ] = (bool) $banner[ $switch ];
+				}
 			}
 
 			foreach ( array( 'accept', 'deny', 'customize' ) as $label_key ) {
@@ -574,11 +661,12 @@ final class Settings {
 			'accept'    => 'Accept Button',
 			'deny'      => 'Deny Button',
 			'customize' => 'Customize Button',
+			'title'     => 'Banner Title',
 		);
 
 		foreach ( $names as $key => $name ) {
-			$value = trim( (string) ( $banner[ 'label_' . $key ] ?? '' ) );
-			if ( '' === $value || self::defaultLabel( $key ) === $value ) {
+			$value = trim( (string) ( $banner[ 'title' === $key ? 'title' : 'label_' . $key ] ?? '' ) );
+			if ( '' === $value || ( 'title' !== $key && self::defaultLabel( $key ) === $value ) ) {
 				continue;
 			}
 

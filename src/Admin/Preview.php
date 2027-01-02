@@ -29,6 +29,7 @@ final class Preview {
 	 */
 	public function register(): void {
 		add_filter( 'consentaro_force_banner_display', array( $this, 'maybeForce' ) );
+		add_filter( 'show_admin_bar', array( $this, 'hideAdminBar' ) );
 	}
 
 	/**
@@ -58,6 +59,15 @@ final class Preview {
 
 		return false !== wp_verify_nonce( $nonce, self::NONCE_KEY )
 			&& current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * A visitor has no admin bar, so neither does the preview.
+	 *
+	 * @param mixed $show Incoming value.
+	 */
+	public function hideAdminBar( $show ): bool {
+		return (bool) $show && ! self::isActive();
 	}
 
 	/**

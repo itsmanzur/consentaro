@@ -170,6 +170,61 @@ add_filter( 'consentaro_script_blocking_enabled', function ( bool $enabled ): bo
 } );
 ```
 
+### `consentaro_shared_pages`
+
+**File:** `src/Compatibility/SharedPage.php`
+
+Whether pages are built the same for every visitor (trackers held, banner hidden) while the browser asks the server who needs the banner. On by itself where a page cache is detected. Return `true` for a site behind a cache WordPress cannot see, such as a CDN that stores HTML.
+
+```php
+add_filter( 'consentaro_shared_pages', '__return_true' );
+```
+
+### `consentaro_services`
+
+**File:** `src/Integration/Services.php`
+
+The services Consentaro recognises by name, used by the Services screen, the scanner and the embed blocker. Each entry has `label`, `category`, `scripts` and `embeds` (lowercase URL fragments), `content` (inline code fragments), `cookies` (display text) and `consent_mode` (bool).
+
+```php
+add_filter( 'consentaro_services', function ( array $services ): array {
+	$services['acme'] = array(
+		'label'        => 'Acme video',
+		'category'     => 'marketing',
+		'scripts'      => array(),
+		'content'      => array(),
+		'embeds'       => array( 'player.acme.example' ),
+		'cookies'      => '',
+		'consent_mode' => false,
+	);
+	return $services;
+} );
+```
+
+### `consentaro_scan_urls`
+
+**File:** `src/Scanner/Scanner.php`
+
+Pages the scanner opens (own-site URLs only, home first, at most six are used).
+
+### `consentaro_scan_quiet_hosts`
+
+**File:** `src/Scanner/Scanner.php`
+
+Script hosts the scanner never asks the site owner about, such as library, font and payment hosts. Subdomains are included.
+
+### `consentaro_known_cookies`
+
+**File:** `src/Scanner/KnownCookies.php`
+
+Rules that describe cookies by name. Each is regex, display name, category, provider, purpose, duration.
+
+### `consentaro_pro_url`
+
+**File:** `src/Admin/Settings.php`
+
+Address of the Consentaro Pro page. Empty by default, which hides the Pro card on Home.
+
 ### `consentaro_gtm_id`
 
 **File:** `src/Integration/GTM.php`

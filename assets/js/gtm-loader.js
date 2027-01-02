@@ -23,7 +23,9 @@
 		);
 	}
 
-	document.addEventListener('consentaro:updated', function () {
-		loadGTM(cfg.id);
+	['consentaro:updated', 'consentaro:open'].forEach(function (name) {
+		document.addEventListener(name, function () {
+			loadGTM(cfg.id);
+		});
 	});
 })();

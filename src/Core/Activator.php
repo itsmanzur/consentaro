@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Consentaro\Core;
 
 use Consentaro\Admin\ConsentLog;
+use Consentaro\Admin\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,18 +34,12 @@ final class Activator {
 			add_option(
 				'consentaro_settings',
 				array(
-					'enabled'     => true,
-					'gtm_id'      => '',
-					'geo_enabled' => true,
-					'cf_trusted'  => false,
-					'banner'      => array(
-						'position'         => 'bottom',
-						'text'             => __( 'We use cookies to improve your experience and measure traffic.', 'consentaro' ),
-						'bg'               => '#ffffff',
-						'text_color'       => '#1a1a1a',
-						'btn_primary_bg'   => '#0E7C66',
-						'btn_primary_text' => '#ffffff',
-					),
+					'enabled'      => true,
+					'gtm_id'       => '',
+					'geo_enabled'  => true,
+					'cf_trusted'   => false,
+					'welcome_done' => false,
+					'banner'       => Settings::freshBanner(),
 				),
 				'',
 				'yes'

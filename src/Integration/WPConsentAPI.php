@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Consentaro\Admin\Preview;
 use Consentaro\Admin\Settings;
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Core\ServiceContainer;
 
@@ -106,12 +107,20 @@ final class WPConsentAPI {
 	 *  - reset: the banner applies and there is no current choice; withdraw
 	 *           anything left over from an earlier policy version or cookie.
 	 *  - idle:  no banner for this visitor; leave the API alone.
+	 *  - wait:  a shared page; banner.js says later which of these it is.
 	 *
 	 * @return array{mode: string, categories: array<string, string>}
 	 */
 	public function pageState(): array {
 		/** @var ConsentManager $manager */
 		$manager = $this->container->get( 'consent_manager' );
+
+		if ( SharedPage::isActive() ) {
+			return array(
+				'mode'       => 'wait',
+				'categories' => self::mapStates( array() ),
+			);
+		}
 
 		if ( $manager->hasStoredConsent() ) {
 			return array(

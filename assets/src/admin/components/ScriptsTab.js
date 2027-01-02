@@ -14,12 +14,7 @@ import { useState, useEffect, useCallback } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 
-const CATEGORY_LABELS = {
-	necessary: __( 'Necessary', 'consentaro' ),
-	analytics: __( 'Analytics', 'consentaro' ),
-	marketing: __( 'Marketing', 'consentaro' ),
-	personalization: __( 'Personalization', 'consentaro' ),
-};
+const CATEGORY_LABELS = ( window.consentaroAdmin || {} ).categories || {};
 
 const OVERRIDE_OPTIONS = [
 	{ label: __( 'Auto (detected)', 'consentaro' ), value: '' },
@@ -132,7 +127,7 @@ const ScriptsTab = ( { form, onChange } ) => {
 	return (
 		<Card className="consentaro-admin__card">
 			<CardHeader>
-				<strong>{ __( 'Script Blocking', 'consentaro' ) }</strong>
+				<strong>{ __( 'Blocking', 'consentaro' ) }</strong>
 				<span className="consentaro-admin__card-sub">
 					{ __(
 						'Automatically hold known trackers back until a visitor consents',
@@ -145,7 +140,7 @@ const ScriptsTab = ( { form, onChange } ) => {
 					<ToggleControl
 						label={ __( 'Block third-party scripts until consent', 'consentaro' ) }
 						help={ __(
-							'When on, scripts recognized as analytics, marketing, or personalization trackers are held inert until the visitor accepts that category. Unrecognized scripts are always left alone.',
+							'When on, scripts and embedded videos or maps we recognize wait until the visitor allows that kind of service. Anything we do not recognize is left alone.',
 							'consentaro'
 						) }
 						checked={ !! form.script_blocking }
@@ -180,7 +175,7 @@ const ScriptsTab = ( { form, onChange } ) => {
 						</HStack>
 						<p className="consentaro-admin__card-sub">
 							{ __(
-								'This list fills in as real visitors browse the site — it is not a one-time scan. Give it some traffic after activating, then check back.',
+								'This list fills in as real visitors browse the site. Use it to set one exact script differently from the rest of its service.',
 								'consentaro'
 							) }
 						</p>

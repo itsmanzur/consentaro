@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Consentaro\Core;
 
 use Consentaro\Admin\ConsentLog;
+use Consentaro\Compatibility\SharedPage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,6 +30,7 @@ final class Deactivator {
 			wp_unschedule_event( $timestamp, ConsentLog::CRON_HOOK );
 		}
 
+		SharedPage::purge();
 		flush_rewrite_rules();
 	}
 }

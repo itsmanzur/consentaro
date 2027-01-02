@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Consentaro\Compatibility\SharedPage;
 use Consentaro\Consent\ConsentManager;
 use Consentaro\Core\ServiceContainer;
 use WC_Order;
@@ -259,14 +260,16 @@ final class WooCommerce {
 		}
 
 		$events = array();
+		$later  = array(); // Shared page: the browser finds out whether statistics are allowed.
 
 		if ( $this->shouldTrack( 'view_item' ) && function_exists( 'is_product' ) && is_product() ) {
 			/** @var ConsentManager $manager */
 			$manager = $this->container->get( 'consent_manager' );
-			if ( $manager->hasConsent( 'analytics_storage' ) ) {
+			$shared  = SharedPage::isActive();
+			if ( $shared || $manager->hasConsent( 'analytics_storage' ) ) {
 				$product = wc_get_product( get_the_ID() );
 				if ( $product instanceof WC_Product ) {
-					$events[] = array(
+					$view = array(
 						'event'     => 'view_item',
 						'ecommerce' => array(
 							'currency' => get_woocommerce_currency(),
@@ -274,6 +277,11 @@ final class WooCommerce {
 							'items'    => array( $this->formatItem( $product, 1 ) ),
 						),
 					);
+					if ( $shared ) {
+						$later[] = $view;
+					} else {
+						$events[] = $view;
+					}
 				}
 			}
 		}
@@ -302,7 +310,7 @@ final class WooCommerce {
 			}
 		}
 
-		if ( empty( $events ) && '' === $prices ) {
+		if ( empty( $events ) && empty( $later ) && '' === $prices ) {
 			return;
 		}
 
@@ -313,6 +321,14 @@ final class WooCommerce {
 			$json = wp_json_encode( $payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 			if ( false !== $json ) {
 				$pushes .= 'window.dataLayer.push(' . $json . ');';
+			}
+		}
+
+		foreach ( $later as $payload ) {
+			$json = wp_json_encode( $payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+			if ( false !== $json ) {
+				$pushes .= '(function(p){document.addEventListener("consentaro:updated",function(e){'
+					. 'if(p&&e.detail&&e.detail.analytics_storage==="granted"){window.dataLayer.push(p);p=null;}});})(' . $json . ');';
 			}
 		}
 

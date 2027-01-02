@@ -33,22 +33,53 @@
 
 		replacement.setAttribute('data-consentaro-revived', '1');
 		node.parentNode.replaceChild(replacement, node);
+		return replacement;
+	}
+
+	// One after another, as the page had them: a script that others may build on
+	// has to be there before the next one starts.
+	function reviveInOrder(nodes) {
+		var node = nodes.shift();
+		if (!node) return;
+		if (!node.parentNode) {
+			reviveInOrder(nodes);
+			return;
+		}
+		var waits =
+			node.hasAttribute('data-consentaro-src') &&
+			!node.hasAttribute('async') &&
+			!node.hasAttribute('defer');
+		var live = revive(node);
+		if (!waits) {
+			reviveInOrder(nodes);
+			return;
+		}
+		var next = function () {
+			live.onload = live.onerror = null;
+			reviveInOrder(nodes);
+		};
+		live.onload = live.onerror = next;
 	}
 
 	function reviveGranted(consent) {
 		var blocked = document.querySelectorAll(
 			'script[data-consentaro-category]:not([data-consentaro-revived])'
 		);
+		var nodes = [];
 		for (var i = 0; i < blocked.length; i++) {
 			var category = blocked[i].getAttribute('data-consentaro-category');
-			if (isGranted(consent, category)) {
-				revive(blocked[i]);
-			}
+			if (consent === true || isGranted(consent, category)) nodes.push(blocked[i]);
 		}
+		reviveInOrder(nodes);
 	}
 
 	document.addEventListener('consentaro:updated', function (e) {
 		reviveGranted((e && e.detail) || {});
+	});
+
+	// This visitor needs no banner (found out by the browser on a cached page).
+	document.addEventListener('consentaro:open', function () {
+		reviveGranted(true);
 	});
 
 	// Cookie/GTM flows may already have a decision by the time this loads

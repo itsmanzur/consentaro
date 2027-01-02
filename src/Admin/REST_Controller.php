@@ -18,6 +18,7 @@ use Consentaro\Consent\ConsentMode;
 use Consentaro\Consent\Diagnostics;
 use Consentaro\Core\ServiceContainer;
 use Consentaro\Integration\GeoLocation;
+use Consentaro\Scanner\Scanner;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -77,6 +78,26 @@ final class REST_Controller {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'getDetectedScripts' ),
+				'permission_callback' => array( $this, 'canManage' ),
+			)
+		);
+
+		register_rest_route(
+			'consentaro/v1',
+			'/status',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'getStatus' ),
+				'permission_callback' => array( $this, 'canManage' ),
+			)
+		);
+
+		register_rest_route(
+			'consentaro/v1',
+			'/scan',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'runScan' ),
 				'permission_callback' => array( $this, 'canManage' ),
 			)
 		);
@@ -236,6 +257,33 @@ final class REST_Controller {
 	}
 
 	/**
+	 * GET /status — what Home and Services show: last scan, services, checks.
+	 */
+	public function getStatus(): WP_REST_Response {
+		/** @var Settings $settings */
+		$settings = $this->container->get( 'settings' );
+		$detected = get_option( 'consentaro_detected_scripts', array() );
+
+		return rest_ensure_response( SiteStatus::build( $settings->getSettings(), Scanner::last(), is_array( $detected ) ? $detected : array() ) );
+	}
+
+	/**
+	 * POST /scan — open the site's own pages once, then answer like /status.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function runScan() {
+		/** @var Scanner $scanner */
+		$scanner = $this->container->get( 'scanner' );
+		$result  = $scanner->run();
+		if ( ! $result['ok'] ) {
+			return new WP_Error( 'consentaro_scan_failed', $result['error'], array( 'status' => 502 ) );
+		}
+
+		return $this->getStatus();
+	}
+
+	/**
 	 * GET /detected-scripts — third-party scripts seen on the front end so
 	 * far, with their auto-detected category, for the admin review table.
 	 */
@@ -377,7 +425,7 @@ final class REST_Controller {
 		$insights = $this->container->get( 'insights' );
 
 		$range = (int) $request->get_param( 'range' );
-		if ( ! in_array( $range, array( 7, 30, 90 ), true ) ) {
+		if ( ! in_array( $range, array( 7, 14, 30, 90 ), true ) ) {
 			$range = 30;
 		}
 
@@ -425,12 +473,30 @@ final class REST_Controller {
 		/** @var ConsentManager $manager */
 		$manager = $this->container->get( 'consent_manager' );
 
-		return rest_ensure_response(
+		/** @var GeoLocation $geo */
+		$geo    = $this->container->get( 'geo_location' );
+		$stored = $manager->hasStoredConsent();
+		$banner = $geo->shouldShowBanner();
+
+		$response = rest_ensure_response(
 			array(
-				'stored'  => $manager->hasStoredConsent(),
-				'consent' => $manager->getCurrentStates(),
+				'stored'   => $stored,
+				'consent'  => $manager->getCurrentStates(),
+				// For pages built the same for everyone (SharedPage).
+				'banner'   => $banner,
+				'defaults' => ! $stored && ! $banner && array() !== $manager->modeOptions()['regions'] ? 'granted' : 'denied',
+				'nonce'    => wp_create_nonce( 'wp_rest' ),
 			)
 		);
+
+		// The answer is about one visitor: no cache may keep it.
+		$response->header( 'Cache-Control', 'no-store, private' );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+		}
+		do_action( 'litespeed_control_set_nocache', 'consentaro visitor' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
+		return $response;
 	}
 
 	/**

@@ -462,7 +462,7 @@ final class ConsentLog {
 			ARRAY_A
 		);
 
-		$handle = fopen( 'php://temp', 'r+' );
+		$handle = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In memory, not a file.
 		if ( false === $handle ) {
 			return '';
 		}
@@ -482,7 +482,7 @@ final class ConsentLog {
 
 		rewind( $handle );
 		$csv = stream_get_contents( $handle );
-		fclose( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		return false !== $csv ? $csv : '';
 	}

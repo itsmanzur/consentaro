@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Consentaro\Admin\Settings;
-use Consentaro\Consent\ConsentManager;
 use Consentaro\Core\ServiceContainer;
 
 /**
@@ -65,13 +64,11 @@ final class ScriptBlocker {
 	private array $grantedCategories = array();
 
 	/**
-	 * Tracker category => Consent Mode type that unlocks it.
+	 * Inline-code fragment => category chosen by the site owner.
+	 *
+	 * @var array<string, string>
 	 */
-	private const CATEGORY_SIGNAL = array(
-		'analytics'       => 'analytics_storage',
-		'marketing'       => 'ad_storage',
-		'personalization' => 'personalization_storage',
-	);
+	private array $contentOverrides = array();
 
 	/**
 	 * Constructor.
@@ -93,44 +90,12 @@ final class ScriptBlocker {
 	 * Decide whether to buffer this response at all.
 	 */
 	public function maybeStartBuffer(): void {
-		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || is_feed() || $this->isRestRequest() ) {
+		$granted = ConsentGate::grantedCategories( $this->container );
+		if ( null === $granted ) {
 			return;
 		}
 
-		if ( ! $this->isEnabled() ) {
-			return;
-		}
-
-		/** @var GeoLocation $geo */
-		$geo = $this->container->get( 'geo_location' );
-		if ( ! $geo->shouldShowBanner() ) {
-			// No pending decision. A visitor who already chose may still have
-			// denied some categories — those must stay blocked on every page.
-			/** @var ConsentManager $manager */
-			$manager = $this->container->get( 'consent_manager' );
-			if ( ! $manager->hasStoredConsent() ) {
-				return; // Nothing to gate (e.g. a region with no banner).
-			}
-
-			foreach ( self::CATEGORY_SIGNAL as $category => $signal ) {
-				if ( $manager->hasConsent( $signal ) ) {
-					$this->grantedCategories[] = $category;
-				}
-			}
-			if ( count( $this->grantedCategories ) === count( self::CATEGORY_SIGNAL ) ) {
-				return; // Everything allowed — nothing to hold back.
-			}
-		}
-
-		/**
-		 * Allow sites to opt out entirely (e.g. incompatible page builder).
-		 *
-		 * @param bool $enabled Whether script blocking should run.
-		 */
-		if ( ! apply_filters( 'consentaro_script_blocking_enabled', true ) ) {
-			return;
-		}
-
+		$this->grantedCategories = $granted;
 		ob_start( array( $this, 'filterOutput' ) );
 	}
 
@@ -145,6 +110,9 @@ final class ScriptBlocker {
 		}
 
 		$overrides = $this->getOverrides();
+		/** @var Settings $settings */
+		$settings               = $this->container->get( 'settings' );
+		$this->contentOverrides = Services::contentOverrides( $settings->getSettings() );
 
 		$rewritten = preg_replace_callback(
 			'/<script\b([^>]*)>(.*?)<\/script\s*>/is',
@@ -192,7 +160,7 @@ final class ScriptBlocker {
 			$identifier = 'inline:' . substr( md5( $content ), 0, 12 );
 
 			// Overrides on the fingerprint win first, then content-pattern match.
-			$category = TrackerSignatures::categoryForContent( $content, $identifier, $overrides );
+			$category = TrackerSignatures::categoryForContent( $content, $identifier, $overrides, $this->contentOverrides );
 		} else {
 			return $full_tag;
 		}
@@ -314,34 +282,6 @@ final class ScriptBlocker {
 		$settings = $this->container->get( 'settings' );
 		$data     = $settings->getSettings();
 
-		$overrides = $data['script_overrides'] ?? array();
-		return is_array( $overrides ) ? $overrides : array();
-	}
-
-	/**
-	 * Whether the plugin (and blocking specifically) is enabled.
-	 */
-	private function isEnabled(): bool {
-		/** @var Settings $settings */
-		$settings = $this->container->get( 'settings' );
-
-		if ( ! $settings->isEnabled() ) {
-			return false;
-		}
-
-		$data = $settings->getSettings();
-		return ! isset( $data['script_blocking'] ) || ! empty( $data['script_blocking'] );
-	}
-
-	/**
-	 * Best-effort REST request detection this early in the request lifecycle.
-	 */
-	private function isRestRequest(): bool {
-		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return true;
-		}
-
-		$rest_prefix = trailingslashit( rest_get_url_prefix() );
-		return isset( $_SERVER['REQUEST_URI'] ) && false !== strpos( wp_unslash( (string) $_SERVER['REQUEST_URI'] ), $rest_prefix ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		return Services::overrides( $data );
 	}
 }

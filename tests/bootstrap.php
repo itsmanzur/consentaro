@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 // Plugin class files all guard on this; tests never load through the real
 // plugin bootstrap, so it's never otherwise defined.
+if ( ! defined( 'CONSENTARO_PATH' ) ) {
+	define( 'CONSENTARO_PATH', dirname( __DIR__ ) . '/' );
+}
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
